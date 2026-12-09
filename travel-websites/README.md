@@ -9,6 +9,11 @@ Two single-file websites for the same client:
 
 Open either `index.html` in a browser, or upload the folder to any static host (Netlify, Vercel, cPanel, GitHub Pages).
 
+## Photos
+Both sites use real photos from Wikimedia Commons (free licences: CC0, public domain, CC BY, CC BY-SA). Each photographer is credited in the footer under "Photo credits"; keep that list on the live site.
+- Photos load from Wikimedia's image servers. Before launch, run `bash download-photos.sh` to save them in `img/` and host them yourself (faster and more reliable).
+- Best option: replace them with the client's own trip photos (real customers, real vehicles). Just change the `PH` list / `photo()` function at the top of each script.
+
 ## Replace before going live
 - Phone `+91 98000 00000` and WhatsApp number `919800000000` (const `WA` at the top of the script in each file).
 - Email `hello@teestatrails.in`, office address, office hours.

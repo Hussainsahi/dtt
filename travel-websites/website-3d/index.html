@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teesta Trails – 3D Himalayan Tours from Siliguri</title>
-<meta name="claude:search" content="An immersive 3D website for a Siliguri-based tours and travel company. A real-time low-poly relief map of the Himalaya at dusk flies the camera as you scroll; tap a destination to fly to it and draw the route from Siliguri. Includes tilting package cards, services, fleet, travel info and a WhatsApp enquiry form.">
+<meta name="claude:search" content="An immersive 3D website for a Siliguri-based tours and travel company. A real-time low-poly relief map of the Himalaya at dusk flies the camera as you scroll; tap a destination to fly to it and draw the route from Siliguri. Includes real destination photos, tilting package cards, services, fleet, travel info and a WhatsApp enquiry form.">
 <meta name="description" content="Teesta Trails – explore Darjeeling, Sikkim, the Dooars and Bhutan on an interactive 3D map, then book your tour from Siliguri.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,7 +90,7 @@ section h2{text-shadow:0 2px 24px rgba(0,0,0,.45)}
 /* map */
 #destinations{min-height:130vh;pointer-events:none}
 #destinations .wrap{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;position:sticky;top:92px}
-.mapPanel{pointer-events:auto;padding:24px}
+.mapPanel{pointer-events:auto;padding:24px;max-height:calc(100vh - 110px);overflow:auto;scrollbar-width:thin}
 .mapPanel p.muted{margin-top:10px;font-size:15px}
 .dlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .dlist button{min-height:42px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--glass2);color:#fff;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
@@ -99,6 +99,10 @@ section h2{text-shadow:0 2px 24px rgba(0,0,0,.45)}
 .dcard .meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--muted);font-weight:600}
 .dcard .meta span{white-space:nowrap}
 .dcard p{font-size:15px;color:#d5e4e3}
+.ph{display:block;width:100%;object-fit:cover;background:rgba(255,255,255,.06)}
+.dcard .ph{height:clamp(90px,16vh,150px);border-radius:14px}
+.pcard{overflow:hidden}.pcard .ph{margin:-24px -24px 4px;width:calc(100% + 48px);max-width:none;height:165px}
+@media(max-width:820px){.dcard .ph{height:120px}}
 @media(max-width:820px){#destinations{min-height:auto}#destinations .wrap{grid-template-columns:minmax(0,1fr);position:static;padding-top:46vh}}
 
 /* packages */
@@ -171,6 +175,8 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(
 footer h4{color:#fff;margin:0 0 12px;font-size:15px}
 footer a{display:block;text-decoration:none;padding:4px 0}
 footer a:hover{color:#fff}
+footer details{margin-top:18px;border:0}footer summary{font-size:13px;font-weight:600;padding:6px 0}
+.credits{font-size:12.5px;line-height:1.6;columns:2 280px;gap:28px}.credits a{display:inline;padding:0;text-decoration:underline}
 footer .legal{border-top:1px solid var(--line);margin-top:34px;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px}
 @media(max-width:860px){footer .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
@@ -287,6 +293,7 @@ footer .legal{border-top:1px solid var(--line);margin-top:34px;padding-top:20px;
     <div><h4>Top tours</h4><a href="#packages">Darjeeling &amp; Gangtok</a><a href="#packages">North Sikkim</a><a href="#packages">Dooars safari</a><a href="#packages">Bhutan</a></div>
     <div><h4>Contact</h4><a href="tel:+919800000000">+91 98000 00000</a><a href="mailto:hello@teestatrails.in">hello@teestatrails.in</a><a href="#contact">Sevoke Road, Siliguri</a></div>
   </div>
+  <div class="wrap"><details><summary>Photo credits</summary><div class="credits" id="credits"></div></details></div>
   <div class="wrap legal" style="display:flex"><span>© <span id="yr"></span> Teesta Trails Tours &amp; Travels. All rights reserved.</span><span>Privacy · Terms · Cancellation policy</span></div>
 </footer>
 
@@ -297,6 +304,29 @@ const WA = '919800000000'; // client's WhatsApp number, country code first, no +
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- content ---------- */
+const PH = {
+  hero_3:{p:'7/7c/Kangchenjunga_at_Sunrise.jpg',by:'Sivaln',lic:'CC0',pg:'https://commons.wikimedia.org/wiki/File:Kangchenjunga_at_Sunrise.jpg'},
+  hero_2:{p:'f/f1/Kangchenjunga-from-Darjeeling.jpg',by:'Johannes Bahrdt',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Kangchenjunga-from-Darjeeling.jpg'},
+  darjeeling_0:{p:'f/f2/Kangchenjunga_view_from_Darjeeling.jpg',by:'EJH',lic:'Public domain',pg:'https://commons.wikimedia.org/wiki/File:Kangchenjunga_view_from_Darjeeling.jpg'},
+  darjeeling_4:{p:'5/55/Darjeeling_City_View.jpg',by:'Piyush Tripathi',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Darjeeling_City_View.jpg'},
+  toytrain_0:{p:'8/80/Batasia_Loop_Darjeeling_Himalayan_Railway.jpg',by:'Souviksen',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Batasia_Loop_Darjeeling_Himalayan_Railway.jpg'},
+  gangtok_0:{p:'e/eb/View_of_Gangtok_city_from_Ropeway.jpg',by:'Subhrajyoti07',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:View_of_Gangtok_city_from_Ropeway.jpg'},
+  nsikkim_2:{p:'3/3a/Gurudongmar_Lake_Sikkim%2C_India.jpg',by:'Yoghya',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Gurudongmar_Lake_Sikkim,_India.jpg'},
+  yumthang_6:{p:'0/05/Yumthang_Valley_2.jpg',by:'Ujwala Bhat',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Yumthang_Valley_2.jpg'},
+  kalimpong_0:{p:'8/88/View_of_Kalimpong%2C_India.jpg',by:'Bernard Gagnon',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:View_of_Kalimpong,_India.jpg'},
+  dooars_1:{p:'5/55/Jaldapara_National_Park_Rhinoceros_Unicornis.jpg',by:'Swaroopsingharoy',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Jaldapara_National_Park_Rhinoceros_Unicornis.jpg'},
+  dooars_7:{p:'8/84/Elephant_Safari_in_Jaldapara_National_Park.jpg',by:'Sujansarkar541',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Elephant_Safari_in_Jaldapara_National_Park.jpg'},
+  pelling_6:{p:'a/a8/Kanchenjunga_from_Pelling.jpg',by:'Sudipto2cool',lic:'CC BY 4.0',pg:'https://commons.wikimedia.org/wiki/File:Kanchenjunga_from_Pelling.jpg'},
+  pemayangtse_0:{p:'d/df/Pemayangtse_Monastery_Sikkim_India.jpg',by:'Prof Ranga Sai',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Pemayangtse_Monastery_Sikkim_India.jpg'},
+  mirik_1:{p:'a/ac/Mirik_Lake_a.k.a_Sumendu_Lake.jpg',by:'Shubh.ch1994',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Mirik_Lake_a.k.a_Sumendu_Lake.jpg'},
+  punakha_0:{p:'c/c3/Punakha_Dzong%2C_Bhutan_05.jpg',by:'Bernard Gagnon',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Punakha_Dzong,_Bhutan_05.jpg'},
+  rumtek_0:{p:'e/e4/Rumtek_Monastery_04.jpg',by:'Bernard Gagnon',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Rumtek_Monastery_04.jpg'}
+};
+// Real photos from Wikimedia Commons (free licences, credited in the footer). To self-host, download them into /img and change this function.
+const photo = (k, w = 960) => `https://upload.wikimedia.org/wikipedia/commons/thumb/${PH[k].p}/${w}px-${PH[k].p.split('/').pop()}`;
+const imgTag = (k, alt, cls = 'ph') => `<img class="${cls}" src="${photo(k)}" alt="${alt}" loading="lazy" onerror="this.style.visibility='hidden'">`;
+const DPH = {Darjeeling:'darjeeling_4',Gangtok:'gangtok_0','North Sikkim':'nsikkim_2',Kalimpong:'kalimpong_0',Dooars:'dooars_1',Pelling:'pelling_6',Mirik:'mirik_1',Bhutan:'punakha_0'};
+const PPH = {'Darjeeling Weekend':'darjeeling_0','Darjeeling & Gangtok Classic':'rumtek_0','North Sikkim Explorer':'yumthang_6','Dooars Jungle Escape':'dooars_7','Kalimpong & Pelling Retreat':'pemayangtse_0','Himalayan Honeymoon':'hero_2','Bhutan Discovery':'punakha_0','Tea & Toy Train Family Tour':'toytrain_0'};
 const HUB = {n:'Siliguri', lon:88.43, lat:26.71};
 const DESTS = [
   {n:'Darjeeling',tag:'Hill station',km:65,hr:'3 h',best:'Mar–May, Oct–Dec',lon:88.26,lat:27.04,d:'Tiger Hill sunrise over Kanchenjunga, the toy train, tea estates and the Mall Road.'},
@@ -355,7 +385,7 @@ const inr = (n) => '₹' + n.toLocaleString('en-IN');
 const ico = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 
 $('track').innerHTML = PKGS.map(p => `
-  <article class="glass pcard">
+  <article class="glass pcard">${imgTag(PPH[p.t], p.t)}
     <div class="top"><h3>${p.t}</h3><span class="dur">${p.dur}</span></div>
     <div class="route">${p.r.map(x => `<span>${x}</span>`).join('')}</div>
     <ul>${p.inc.map(x => `<li>${x}</li>`).join('')}</ul>
@@ -374,9 +404,9 @@ const goContact = () => { $('contact').scrollIntoView(); $('cName').focus({preve
 let selectDest = () => {};
 const showDest = (i) => {
   document.querySelectorAll('#dlist button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i == i));
-  if (i < 0) { $('dcard').innerHTML = `<span class="tag" style="justify-self:start">Overview</span><h3>Siliguri, the gateway</h3><p>Between the Bagdogra airport and New Jalpaiguri station, Siliguri sits where the plains meet the hills. Darjeeling is about three hours up; Gangtok and the Bhutan border about four.</p>`; return; }
+  if (i < 0) { $('dcard').innerHTML = `${imgTag('hero_3', 'Kanchenjunga at sunrise')}<span class="tag" style="justify-self:start">Overview</span><h3>Siliguri, the gateway</h3><p>Between the Bagdogra airport and New Jalpaiguri station, Siliguri sits where the plains meet the hills. Darjeeling is about three hours up; Gangtok and the Bhutan border about four.</p>`; return; }
   const d = DESTS[i];
-  $('dcard').innerHTML = `<span class="tag" style="justify-self:start">${d.tag}</span><h3>${d.n}</h3><div class="meta"><span>${d.km} km from Siliguri</span><span>~${d.hr} drive</span><span>Best: ${d.best}</span></div><p>${d.d}</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px"><button class="btn pri" type="button" data-plan="${d.n}">Plan a ${d.n} trip</button><button class="btn ghost" type="button" data-overview>Back to overview</button></div>`;
+  $('dcard').innerHTML = `${imgTag(DPH[d.n], d.n)}<span class="tag" style="justify-self:start">${d.tag}</span><h3>${d.n}</h3><div class="meta"><span>${d.km} km from Siliguri</span><span>~${d.hr} drive</span><span>Best: ${d.best}</span></div><p>${d.d}</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px"><button class="btn pri" type="button" data-plan="${d.n}">Plan a ${d.n} trip</button><button class="btn ghost" type="button" data-overview>Back to overview</button></div>`;
 };
 showDest(-1);
 
@@ -408,6 +438,7 @@ if (!REDUCED && matchMedia('(hover:hover)').matches) {
 const today = new Date(); const pad = n => String(n).padStart(2, '0');
 $('cDate').min = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
 $('yr').textContent = today.getFullYear();
+$('credits').innerHTML = Object.values(PH).map(c => `<div><a href="${c.pg}">${decodeURIComponent(c.p.split('/').pop()).replace(/_/g, ' ').replace(/\.jpg$/, '')}</a> by ${c.by}, ${c.lic}, via Wikimedia Commons</div>`).join('');
 $('cform').addEventListener('submit', e => {
   e.preventDefault();
   const v = id => $(id).value.trim(), ok = $('ok');

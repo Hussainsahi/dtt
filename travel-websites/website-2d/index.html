@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teesta Trails – Tours & Travels, Siliguri</title>
-<meta name="claude:search" content="A complete tours and travel company website for a Siliguri-based operator, with an illustrated Himalayan dawn hero, destinations, filterable tour packages, services, car fleet, travel info and a WhatsApp enquiry form. Flat illustrated poster style in river teal, snow white and sunrise coral.">
+<meta name="claude:search" content="A complete tours and travel company website for a Siliguri-based operator, with an illustrated Himalayan dawn hero, destinations, filterable tour packages, services, car fleet, travel info and a WhatsApp enquiry form. Real destination photography with a river teal, white and sunrise coral palette.">
 <meta name="description" content="Teesta Trails – Siliguri based tour operator for Darjeeling, Gangtok, North Sikkim, Dooars and Bhutan. Packages, car rentals, permits and hotel bookings with pickup from NJP and Bagdogra.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
 <style>
 /* VOICE: warm, assured local expert – the people who know every hairpin bend between Siliguri and the snow.
    IDEA: a hill-station travel poster: the road out of Siliguri climbing toward Kanchenjunga at dawn.
-   PICTURE: layered illustrated scene – snow range in sunrise light, blue ridges, tea-garden hills, the Teesta, prayer flags.
+   PICTURE: real photography – Kanchenjunga at sunrise as the hero, a real photo for every destination and package.
    COLOUR and TYPE: Teesta teal dominant, snow white ground, sunrise coral accent, tea green; Plus Jakarta Sans throughout.
    LAYOUT: full-bleed scene hero with enquiry bar, then white bands of cards; deep teal bands for services and contact. */
 :root{color-scheme:light dark;
@@ -59,7 +59,8 @@ p{margin:0}
 
 /* hero */
 .hero{position:relative;min-height:clamp(560px,86vh,780px);color:#fff;isolation:isolate;overflow:hidden}
-.hero svg.scene{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.hero{background:#1b3150}
+.hero img.bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%;z-index:-2}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(11,28,58,.78) 0%,rgba(11,28,58,.5) 38%,rgba(11,28,58,0) 66%)}
 @media(max-width:700px){.hero::before{background:linear-gradient(180deg,rgba(11,28,58,.7) 0%,rgba(11,28,58,.55) 60%,rgba(11,28,58,0) 85%)}}
 .hero .wrap{padding:clamp(48px,9vh,96px) max(5vw,16px) 0}
@@ -83,7 +84,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal2);outline:none;b
 .dests{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
 .dest{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
 .dest:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(10,50,55,.14)}
-.dest svg{width:100%;height:150px}
+.ph{display:block;width:100%;object-fit:cover;background:var(--soft)}
+.dest .ph{height:190px}
 .dest .in{padding:18px 18px 20px;display:grid;gap:8px;flex:1}
 .dest .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);font-weight:600}
 .dest .meta span{white-space:nowrap}
@@ -95,7 +97,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal2);outline:none;b
 .filters button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-weight:600;font-size:15px;cursor:pointer}
 .filters button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
 .pkgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:22px}
-.pkg{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.pkg{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.pkg .ph{margin:-24px -24px 2px;width:calc(100% + 48px);max-width:none;height:170px}
 .pkg .top{display:flex;justify-content:space-between;gap:10px;align-items:start}
 .dur{flex:none;font-size:13px;font-weight:800;background:var(--teal);color:#fff;border-radius:10px;padding:6px 10px;white-space:nowrap}
 .route{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:14px;font-weight:600;color:var(--teal2)}
@@ -144,7 +147,7 @@ details p{padding:0 0 18px;color:var(--muted)}
 /* about */
 .about{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
 .about p{color:var(--muted);margin-top:16px}
-.about svg{border-radius:24px;width:100%;height:auto}
+.about .ph{border-radius:24px;aspect-ratio:4/3;height:auto}
 .pts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
 .pts div{padding:16px;border-radius:16px;background:var(--soft);font-size:15px}
 .pts b{display:block;margin-bottom:4px}
@@ -172,6 +175,8 @@ footer h4{color:#fff;margin:0 0 12px;font-size:15px}
 footer a{display:block;text-decoration:none;padding:4px 0;color:#cfe3e1}
 footer a:hover{color:#fff}
 footer .brand b{color:#fff}
+footer details{border:0;margin-top:18px}footer summary{font-size:13px;font-weight:600;padding:6px 0;color:#cfe3e1}footer summary::after{color:#cfe3e1}
+.credits{font-size:12.5px;line-height:1.6;columns:2 280px;gap:28px;padding:6px 0 0}.credits a{display:inline;padding:0;text-decoration:underline}
 footer .legal{border-top:1px solid rgba(255,255,255,.12);margin-top:36px;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px}
 @media(max-width:860px){footer .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
@@ -204,50 +209,7 @@ footer .legal{border-top:1px solid rgba(255,255,255,.12);margin-top:36px;padding
 
 <main id="top">
 <section class="hero">
-  <svg class="scene" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14325a"/><stop offset=".45" stop-color="#4f6a9c"/><stop offset=".75" stop-color="#e9a28a"/><stop offset="1" stop-color="#ffd3a1"/></linearGradient>
-      <radialGradient id="sunG"><stop offset="0" stop-color="#fff4d6"/><stop offset=".35" stop-color="#ffd58f" stop-opacity=".9"/><stop offset="1" stop-color="#ffb27a" stop-opacity="0"/></radialGradient>
-      <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3ec"/><stop offset=".55" stop-color="#f4c9c4"/><stop offset="1" stop-color="#9b8fb5"/></linearGradient>
-      <linearGradient id="r1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8fbd"/><stop offset="1" stop-color="#5a6d99"/></linearGradient>
-      <linearGradient id="r2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f5f86"/><stop offset="1" stop-color="#2d4a6b"/></linearGradient>
-      <linearGradient id="tea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa454"/><stop offset="1" stop-color="#2d6b3a"/></linearGradient>
-      <linearGradient id="riv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe0d2"/><stop offset="1" stop-color="#1f9c94"/></linearGradient>
-      <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2346" stop-opacity=".55"/><stop offset=".5" stop-color="#0b2346" stop-opacity="0"/></linearGradient>
-      <filter id="blur"><feGaussianBlur stdDeviation="14"/></filter>
-      <symbol id="pine" viewBox="0 0 40 100"><path d="M20 0 L34 34 H27 L38 62 H28 L40 90 H0 L12 62 H2 L13 34 H6Z" fill="currentColor"/><rect x="17" y="88" width="6" height="12" fill="currentColor"/></symbol>
-      <clipPath id="teaClip"><path d="M0 600 C180 540 360 560 520 590 S860 540 1040 575 S1300 600 1440 560 V800 H0Z"/></clipPath>
-    </defs>
-    <rect width="1440" height="800" fill="url(#sky)"/>
-    <circle cx="1060" cy="350" r="190" fill="url(#sunG)"/>
-    <circle cx="1060" cy="350" r="46" fill="#fff1cf"/>
-    <g class="cloud" fill="#fff" opacity=".35" filter="url(#blur)"><ellipse cx="300" cy="300" rx="180" ry="26"/><ellipse cx="900" cy="250" rx="160" ry="20"/></g>
-    <!-- snow range -->
-    <g transform="translate(0 50)">
-    <path d="M0 470 L90 430 L160 445 L250 380 L320 405 L400 345 L470 370 L540 300 L600 262 L650 292 L700 268 L760 318 L830 300 L900 350 L980 322 L1060 372 L1150 350 L1230 398 L1320 380 L1440 420 V560 H0Z" fill="url(#snow)"/>
-    <g fill="#8d7fae" opacity=".42">
-      <path d="M600 262 L650 292 L630 360 L585 420 L560 330Z"/><path d="M700 268 L760 318 L735 400 L690 330Z"/><path d="M400 345 L470 370 L440 440 L395 400Z"/><path d="M250 380 L320 405 L290 470Z"/><path d="M980 322 L1060 372 L1010 440 L985 380Z"/><path d="M830 300 L900 350 L860 420Z"/>
-    </g>
-    <path d="M540 300 L600 262 L612 290 L590 300 L575 296 L560 312Z M680 280 L700 268 L716 284 L700 290Z" fill="#fff" opacity=".9"/>
-    </g>
-    <path d="M0 520 C120 470 240 500 360 470 S600 440 760 480 S1060 450 1200 480 S1380 470 1440 460 V640 H0Z" fill="url(#r1)"/>
-    <g class="cloud" fill="#fff" opacity=".28" filter="url(#blur)" style="animation-duration:34s"><ellipse cx="700" cy="505" rx="320" ry="24"/></g>
-    <path d="M0 565 C140 520 300 560 440 530 S700 500 860 540 S1140 510 1300 540 S1420 520 1440 520 V700 H0Z" fill="url(#r2)"/>
-    <!-- tea garden hill -->
-    <path d="M0 600 C180 540 360 560 520 590 S860 540 1040 575 S1300 600 1440 560 V800 H0Z" fill="url(#tea)"/>
-    <g clip-path="url(#teaClip)" fill="none" stroke="#7cc46a" stroke-width="5" stroke-linecap="round" opacity=".55" id="rows"></g>
-    <!-- Teesta river -->
-    <path d="M610 590 C700 610 640 640 720 660 S900 690 860 730 S760 770 900 800 H1010 C880 770 960 740 990 720 S820 680 780 660 S720 620 640 590Z" fill="url(#riv)"/>
-    <path d="M700 640 C760 650 790 662 820 680" stroke="#d8fff8" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
-    <!-- foreground pines -->
-    <g color="#173f2c" id="pines"></g>
-    <path d="M0 740 C200 715 420 735 620 728 S1040 720 1440 740 V800 H0Z" fill="#163a2a"/>
-    <!-- prayer flags -->
-    <path d="M900 30 Q1180 150 1460 70" stroke="#f4e9d8" stroke-width="2" fill="none" opacity=".8"/>
-    <g id="flags"></g>
-    <g stroke="#1b2b46" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".55"><path d="M860 200 l10 7 l10 -7"/><path d="M900 180 l7 5 l7 -5"/><path d="M830 228 l6 4 l6 -4"/></g>
-    <rect width="1440" height="800" fill="url(#shade)"/>
-  </svg>
+  <img class="bgimg" src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Kangchenjunga_at_Sunrise.jpg/1920px-Kangchenjunga_at_Sunrise.jpg" alt="Kanchenjunga lit pink at sunrise" fetchpriority="high">
   <div class="wrap">
     <h1>Your Himalayan journey starts right here in Siliguri.</h1>
     <p class="lead">Darjeeling, Gangtok, North Sikkim, the Dooars and Bhutan. One local team plans the route, books the stays, handles the permits and drives you there.</p>
@@ -335,22 +297,7 @@ footer .legal{border-top:1px solid rgba(255,255,255,.12);margin-top:36px;padding
         <div><b>Safety first</b>Experienced drivers and vehicles fit for steep roads.</div>
       </div>
     </div>
-    <svg class="reveal" viewBox="0 0 520 440" role="img" aria-label="Illustration of the Darjeeling toy train passing tea gardens">
-      <rect width="520" height="440" fill="#bfe3e0"/>
-      <circle cx="400" cy="110" r="44" fill="#ffd58f"/>
-      <path d="M0 220 L90 140 L150 180 L230 90 L300 150 L370 110 L450 170 L520 140 V300 H0Z" fill="#f4f7fb"/>
-      <path d="M230 90 L300 150 L260 210 Z M90 140 L150 180 L110 230Z M370 110 L450 170 L400 220Z" fill="#c9d3e6"/>
-      <path d="M0 270 C120 220 260 260 380 230 S500 230 520 220 V440 H0Z" fill="#4f9a52"/>
-      <g fill="none" stroke="#7cc46a" stroke-width="6" stroke-linecap="round" opacity=".7"><path d="M0 300 C120 260 260 290 380 265 S500 262 520 255"/><path d="M0 330 C120 292 260 320 380 297 S500 292 520 286"/><path d="M0 360 C120 324 260 350 380 328 S500 322 520 318"/></g>
-      <path d="M0 395 H520" stroke="#6b4a2e" stroke-width="6"/>
-      <g transform="translate(70 330)">
-        <rect x="0" y="12" width="96" height="46" rx="6" fill="#1d4d8f"/><rect x="62" y="0" width="34" height="30" rx="4" fill="#163c70"/><rect x="14" y="-12" width="14" height="26" fill="#2a2a2a"/>
-        <rect x="104" y="14" width="110" height="44" rx="6" fill="#2563b0"/><rect x="222" y="14" width="110" height="44" rx="6" fill="#2563b0"/>
-        <g fill="#cfe7ff"><rect x="114" y="22" width="20" height="16" rx="3"/><rect x="142" y="22" width="20" height="16" rx="3"/><rect x="170" y="22" width="20" height="16" rx="3"/><rect x="232" y="22" width="20" height="16" rx="3"/><rect x="260" y="22" width="20" height="16" rx="3"/><rect x="288" y="22" width="20" height="16" rx="3"/></g>
-        <g fill="#222"><circle cx="20" cy="62" r="8"/><circle cx="70" cy="62" r="8"/><circle cx="125" cy="62" r="7"/><circle cx="193" cy="62" r="7"/><circle cx="243" cy="62" r="7"/><circle cx="311" cy="62" r="7"/></g>
-        <g fill="#fff" opacity=".8"><circle cx="21" cy="-24" r="10"/><circle cx="6" cy="-42" r="13"/><circle cx="-16" cy="-56" r="16"/></g>
-      </g>
-    </svg>
+    <img class="ph reveal" id="aboutPh" alt="Darjeeling toy train at Batasia Loop" loading="lazy">
   </div>
 </section>
 
@@ -389,6 +336,7 @@ footer .legal{border-top:1px solid rgba(255,255,255,.12);margin-top:36px;padding
     <div><h4>Top tours</h4><a href="#packages">Darjeeling &amp; Gangtok</a><a href="#packages">North Sikkim</a><a href="#packages">Dooars safari</a><a href="#packages">Bhutan</a></div>
     <div><h4>Contact</h4><a href="tel:+919800000000">+91 98000 00000</a><a href="mailto:hello@teestatrails.in">hello@teestatrails.in</a><a href="#contact">Sevoke Road, Siliguri</a></div>
   </div>
+  <div class="wrap"><details><summary>Photo credits</summary><div class="credits" id="credits"></div></details></div>
   <div class="wrap legal" style="display:flex"><span>© <span id="yr"></span> Teesta Trails Tours &amp; Travels. All rights reserved.</span><span>Privacy · Terms · Cancellation policy</span></div>
 </footer>
 
@@ -397,6 +345,30 @@ footer .legal{border-top:1px solid rgba(255,255,255,.12);margin-top:36px;padding
 <script>
 {
 const WA = '919800000000'; // client's WhatsApp number, country code first, no +
+
+const PH = {
+  hero_3:{p:'7/7c/Kangchenjunga_at_Sunrise.jpg',by:'Sivaln',lic:'CC0',pg:'https://commons.wikimedia.org/wiki/File:Kangchenjunga_at_Sunrise.jpg'},
+  hero_2:{p:'f/f1/Kangchenjunga-from-Darjeeling.jpg',by:'Johannes Bahrdt',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Kangchenjunga-from-Darjeeling.jpg'},
+  darjeeling_0:{p:'f/f2/Kangchenjunga_view_from_Darjeeling.jpg',by:'EJH',lic:'Public domain',pg:'https://commons.wikimedia.org/wiki/File:Kangchenjunga_view_from_Darjeeling.jpg'},
+  darjeeling_4:{p:'5/55/Darjeeling_City_View.jpg',by:'Piyush Tripathi',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Darjeeling_City_View.jpg'},
+  toytrain_0:{p:'8/80/Batasia_Loop_Darjeeling_Himalayan_Railway.jpg',by:'Souviksen',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Batasia_Loop_Darjeeling_Himalayan_Railway.jpg'},
+  gangtok_0:{p:'e/eb/View_of_Gangtok_city_from_Ropeway.jpg',by:'Subhrajyoti07',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:View_of_Gangtok_city_from_Ropeway.jpg'},
+  nsikkim_2:{p:'3/3a/Gurudongmar_Lake_Sikkim%2C_India.jpg',by:'Yoghya',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Gurudongmar_Lake_Sikkim,_India.jpg'},
+  yumthang_6:{p:'0/05/Yumthang_Valley_2.jpg',by:'Ujwala Bhat',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Yumthang_Valley_2.jpg'},
+  kalimpong_0:{p:'8/88/View_of_Kalimpong%2C_India.jpg',by:'Bernard Gagnon',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:View_of_Kalimpong,_India.jpg'},
+  dooars_1:{p:'5/55/Jaldapara_National_Park_Rhinoceros_Unicornis.jpg',by:'Swaroopsingharoy',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Jaldapara_National_Park_Rhinoceros_Unicornis.jpg'},
+  dooars_7:{p:'8/84/Elephant_Safari_in_Jaldapara_National_Park.jpg',by:'Sujansarkar541',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Elephant_Safari_in_Jaldapara_National_Park.jpg'},
+  pelling_6:{p:'a/a8/Kanchenjunga_from_Pelling.jpg',by:'Sudipto2cool',lic:'CC BY 4.0',pg:'https://commons.wikimedia.org/wiki/File:Kanchenjunga_from_Pelling.jpg'},
+  pemayangtse_0:{p:'d/df/Pemayangtse_Monastery_Sikkim_India.jpg',by:'Prof Ranga Sai',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Pemayangtse_Monastery_Sikkim_India.jpg'},
+  mirik_1:{p:'a/ac/Mirik_Lake_a.k.a_Sumendu_Lake.jpg',by:'Shubh.ch1994',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Mirik_Lake_a.k.a_Sumendu_Lake.jpg'},
+  punakha_0:{p:'c/c3/Punakha_Dzong%2C_Bhutan_05.jpg',by:'Bernard Gagnon',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Punakha_Dzong,_Bhutan_05.jpg'},
+  rumtek_0:{p:'e/e4/Rumtek_Monastery_04.jpg',by:'Bernard Gagnon',lic:'CC BY-SA 4.0',pg:'https://commons.wikimedia.org/wiki/File:Rumtek_Monastery_04.jpg'}
+};
+// Real photos from Wikimedia Commons (free licences, credited in the footer). To self-host, download them into /img and change this function.
+const photo = (k, w = 960) => `https://upload.wikimedia.org/wikipedia/commons/thumb/${PH[k].p}/${w}px-${PH[k].p.split('/').pop()}`;
+const imgTag = (k, alt, cls = 'ph') => `<img class="${cls}" src="${photo(k)}" alt="${alt}" loading="lazy" onerror="this.style.visibility='hidden'">`;
+const DPH = {Darjeeling:'darjeeling_4',Gangtok:'gangtok_0','North Sikkim':'nsikkim_2',Kalimpong:'kalimpong_0',Dooars:'dooars_1',Pelling:'pelling_6',Mirik:'mirik_1',Bhutan:'punakha_0'};
+const PPH = {'Darjeeling Weekend':'darjeeling_0','Darjeeling & Gangtok Classic':'rumtek_0','North Sikkim Explorer':'yumthang_6','Dooars Jungle Escape':'dooars_7','Kalimpong & Pelling Retreat':'pemayangtse_0','Himalayan Honeymoon':'hero_2','Bhutan Discovery':'punakha_0','Tea & Toy Train Family Tour':'toytrain_0'};
 
 const DESTS = [
   {n:'Darjeeling',tag:'Hill station',km:65,hr:'3 h',best:'Mar–May, Oct–Dec',d:'Tiger Hill sunrise over Kanchenjunga, the toy train, tea estates and the Mall Road.',s:'snow',c:['#cfe3f5','#8fb0d6','#4f9a52']},
@@ -472,22 +444,10 @@ const FAQ = [
   ['How do we pay and what is the cancellation policy?','A small advance confirms the booking and the balance is paid before the trip starts, by UPI, bank transfer or card. Cancellation charges depend on how close to travel you cancel; the exact terms are listed on your quote.']
 ];
 
-const scene = (type, c) => {
-  const peaks = `<path d="M0 110 L50 55 L85 80 L130 30 L175 75 L215 50 L260 90 L300 60 V150 H0Z" fill="${c[1]}"/><path d="M130 30 L150 48 L140 50 L130 44 L118 52Z M50 55 L62 66 L50 64 L40 68Z" fill="#fff"/>`;
-  const hill = `<path d="M0 120 C70 95 140 112 200 100 S280 95 300 98 V150 H0Z" fill="${c[2]}"/>`;
-  const extra = {
-    snow:`<g stroke="#fff" stroke-width="3" opacity=".35" fill="none"><path d="M0 132 C70 110 140 126 200 115 S280 110 300 112"/><path d="M0 144 C70 124 140 138 200 128 S280 124 300 126"/></g>`,
-    monastery:`<g transform="translate(150 78)"><path d="M-26 22 L0 6 L26 22Z" fill="#b8322a"/><rect x="-20" y="22" width="40" height="22" fill="#fff6e8"/><path d="M-14 6 L0 -6 L14 6Z" fill="#b8322a"/><rect x="-10" y="6" width="20" height="2" fill="#e8b04a"/><rect x="-4" y="30" width="8" height="14" fill="#7a2a20"/><rect x="-1" y="-14" width="2" height="8" fill="#e8b04a"/></g>`,
-    lake:`<ellipse cx="150" cy="128" rx="95" ry="14" fill="#5bb8e6" opacity=".85"/><path d="M100 126 H200" stroke="#fff" stroke-width="2" opacity=".6"/>`,
-    forest:`<g fill="#1f4f28">${[20,52,84,210,242,274].map((x,i)=>`<path d="M${x} ${118-i%2*8} l12 -30 l12 30z"/>`).join('')}</g><g transform="translate(120 104)" fill="#5a5f66"><ellipse cx="22" cy="14" rx="26" ry="13"/><rect x="2" y="18" width="7" height="14"/><rect x="34" y="18" width="7" height="14"/><path d="M44 8 l12 4 l-4 10 l-10 -2z"/><path d="M54 10 l4 -8 l2 9z" fill="#ddd"/></g>`,
-    dzong:`<g transform="translate(150 70)"><rect x="-44" y="22" width="88" height="34" fill="#fff8ec"/><rect x="-44" y="22" width="88" height="8" fill="#8b2b1e"/><path d="M-50 22 L0 6 L50 22Z" fill="#c9a24b"/><rect x="-14" y="-2" width="28" height="24" fill="#fff8ec"/><path d="M-18 -2 L0 -12 L18 -2Z" fill="#c9a24b"/><g fill="#5a3a22"><rect x="-34" y="36" width="8" height="8"/><rect x="-14" y="36" width="8" height="8"/><rect x="6" y="36" width="8" height="8"/><rect x="26" y="36" width="8" height="8"/></g></g>`
-  };
-  return `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="150" fill="${c[0]}"/><circle cx="245" cy="38" r="16" fill="#fff" opacity=".8"/>${peaks}${hill}${extra[type]}</svg>`;
-};
 const inr = (n) => '₹' + n.toLocaleString('en-IN');
 
 document.getElementById('dests').innerHTML = DESTS.map(d => `
-  <article class="dest reveal">${scene(d.s, d.c)}
+  <article class="dest reveal">${imgTag(DPH[d.n], d.n)}
     <div class="in"><span class="tag">${d.tag}</span><h3>${d.n}</h3>
       <div class="meta"><span>${d.km} km from Siliguri</span><span>~${d.hr} drive</span></div>
       <p>${d.d}</p><div class="meta"><span>Best: ${d.best}</span></div></div>
@@ -497,7 +457,7 @@ const fEl = document.getElementById('filters'), pEl = document.getElementById('p
 fEl.innerHTML = CATS.map(([k, l], i) => `<button type="button" data-k="${k}" aria-pressed="${i === 0}">${l}</button>`).join('');
 const renderPkgs = (k) => {
   pEl.innerHTML = PKGS.filter(p => k === 'all' || p.cat === k).map(p => `
-    <article class="pkg">
+    <article class="pkg">${imgTag(PPH[p.t], p.t)}
       <div class="top"><h3>${p.t}</h3><span class="dur">${p.dur}</span></div>
       <div class="route">${p.r.map(x => `<span>${x}</span>`).join('')}</div>
       <ul>${p.inc.map(x => `<li>${x}</li>`).join('')}</ul>
@@ -563,19 +523,8 @@ burger.addEventListener('click', () => { const o = menu.classList.toggle('open')
 menu.addEventListener('click', e => { if (e.target.tagName === 'A') { menu.classList.remove('open'); burger.setAttribute('aria-expanded', false); } });
 document.getElementById('yr').textContent = today.getFullYear();
 
-// hero details: tea rows, pines, prayer flags
-const rows = document.getElementById('rows'); let r = '';
-for (let i = 0; i < 9; i++) { const y = 610 + i * 22; r += `<path d="M-20 ${y} C180 ${y - 55} 360 ${y - 35} 520 ${y - 8} S860 ${y - 55} 1040 ${y - 22} S1300 ${y} 1460 ${y - 40}"/>`; }
-rows.innerHTML = r;
-const pines = [[30,640,.9],[80,655,1.1],[130,650,.8],[1240,630,.9],[1300,650,1.2],[1370,640,1],[1410,660,.8],[560,690,.7],[1120,690,.7]];
-document.getElementById('pines').innerHTML = pines.map(([x, y, s]) => `<use href="#pine" x="${x}" y="${y}" width="${40 * s}" height="${100 * s}"/>`).join('');
-const fc = ['#2f6fd6', '#ffffff', '#e0402f', '#2f9a4a', '#f5c518'];
-let f = '';
-for (let i = 0; i < 18; i++) {
-  const t = (i + .5) / 18, x = (1 - t) * (1 - t) * 900 + 2 * (1 - t) * t * 1180 + t * t * 1460, y = (1 - t) * (1 - t) * 30 + 2 * (1 - t) * t * 150 + t * t * 70;
-  f += `<rect class="flag" style="animation-delay:${(i % 5) * .3}s" x="${x - 10}" y="${y + 1}" width="20" height="26" fill="${fc[i % 5]}" opacity=".92"/>`;
-}
-document.getElementById('flags').innerHTML = f;
+document.getElementById('aboutPh').src = photo('toytrain_0');
+document.getElementById('credits').innerHTML = Object.values(PH).map(c => `<div><a href="${c.pg}">${decodeURIComponent(c.p.split('/').pop()).replace(/_/g, ' ').replace(/\.jpg$/, '')}</a> by ${c.by}, ${c.lic}, via Wikimedia Commons</div>`).join('');
 
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('on'); io.unobserve(en.target); } }), {threshold: .12});
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
