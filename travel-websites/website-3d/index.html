@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teesta Trails – 3D Himalayan Tours from Siliguri</title>
+<meta name="claude:search" content="An immersive 3D website for a Siliguri-based tours and travel company. A real-time low-poly relief map of the Himalaya at dusk flies the camera as you scroll; tap a destination to fly to it and draw the route from Siliguri. Includes tilting package cards, services, fleet, travel info and a WhatsApp enquiry form.">
+<meta name="description" content="Teesta Trails – explore Darjeeling, Sikkim, the Dooars and Bhutan on an interactive 3D map, then book your tour from Siliguri.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cinematic but trustworthy – a pilot's-eye preview of the trip, then plain facts and a booking form.
+   IDEA: a dusk flight over a 3D relief map: Siliguri glowing on the plains, routes arcing up into the snow.
+   PICTURE: real-time low-poly Himalayan terrain in alpenglow, fixed behind the page; the camera moves per section.
+   COLOUR and TYPE: night teal-black, alpenglow coral accent, glacier teal for routes; Plus Jakarta Sans (same brand as the 2D site).
+   LAYOUT: full-screen hero, a see-through map section, then glass panels over the scene for packages, services, info and contact. */
+:root{color-scheme:dark;--bg:#061417;--glass:rgba(8,24,29,.66);--glass2:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);
+  --ink:#eef6f5;--muted:#a9c0c0;--teal:#45d6c4;--coral:#ff6a48;--coral2:#ff8566;--sun:#ffc98a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{line-height:1.06;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:clamp(30px,4vw,46px);font-weight:800}
+h3{font-size:19px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+#bg{position:fixed;inset:0;z-index:0;background:radial-gradient(120% 80% at 50% 100%,#c9826e 0%,#3b3d5c 40%,#0a1a2a 75%)}
+#bg canvas{display:block;width:100%;height:100%}
+#labels{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;transform:translate(-50%,-140%);pointer-events:none;opacity:0;transition:opacity .4s;white-space:nowrap;font:inherit;font-size:13px;font-weight:700;color:#fff;background:rgba(6,20,23,.78);border:1px solid var(--line);padding:6px 11px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px)}
+.pin.hub{background:var(--coral);border-color:transparent}
+.pin.peak{background:rgba(255,255,255,.14);cursor:default;font-weight:600}
+.pin.on{background:#fff;color:#0b2226}
+body.m-map .pin{opacity:1;pointer-events:auto}
+body.m-map .pin.peak{pointer-events:none}
+@media(max-width:820px){.pin{font-size:11.5px;padding:4px 9px}}
+#loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#061417;transition:opacity .8s}
+#loader.done{opacity:0;pointer-events:none}
+#loader div{text-align:center;color:var(--muted);font-weight:600}
+#loader b{display:block;font-size:26px;color:#fff;margin-bottom:6px}
+#loader i{display:block;width:180px;height:3px;margin:16px auto 0;background:var(--line);border-radius:3px;overflow:hidden}
+#loader i::after{content:"";display:block;height:100%;width:40%;background:var(--coral);animation:load 1.1s ease-in-out infinite}
+@keyframes load{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .3s}
+.nav.solid{background:rgba(6,20,23,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav .in{display:flex;align-items:center;gap:22px;height:70px;padding:0 max(4vw,16px)}
+.brand{text-decoration:none;line-height:1.05}
+.brand b{display:block;font-size:21px;font-weight:800;letter-spacing:-.02em}
+.brand span{font-size:12px;color:var(--muted);font-weight:600}
+.menu{display:flex;gap:2px;margin-left:auto}
+.menu a{text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:10px;color:#e6f1f0}
+.menu a:hover{background:var(--glass2)}
+.burger{display:none;margin-left:auto;width:44px;height:44px;border:1px solid var(--line);background:var(--glass);border-radius:12px;color:#fff;cursor:pointer}
+@media(max-width:900px){.burger{display:grid;place-items:center}.menu{position:absolute;top:70px;left:0;right:0;flex-direction:column;background:rgba(6,20,23,.96);padding:12px max(4vw,16px) 20px;display:none;border-bottom:1px solid var(--line)}.menu.open{display:flex}.menu a{padding:14px 12px}.nav .btn{display:none}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:0;font-family:inherit;font-weight:700;font-size:15px;line-height:1;text-decoration:none;cursor:pointer;transition:transform .2s,background .2s;color:#fff}
+.btn:hover{transform:translateY(-2px)}
+.btn.pri{background:var(--coral)}.btn.pri:hover{background:var(--coral2)}
+.btn.ghost{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);backdrop-filter:blur(6px)}
+
+main{position:relative;z-index:2}
+section{position:relative;padding:clamp(64px,8vw,110px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+#packages,#services,#info,#contact{background:linear-gradient(180deg,rgba(6,20,23,.62),rgba(6,20,23,.38) 40%,rgba(6,20,23,.38) 70%,rgba(6,20,23,.62))}
+section h2{text-shadow:0 2px 24px rgba(0,0,0,.45)}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(16px) saturate(120%);-webkit-backdrop-filter:blur(16px) saturate(120%)}
+.muted{color:var(--muted)}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--teal);background:rgba(69,214,196,.12);padding:4px 10px;border-radius:999px}
+
+/* hero */
+#top{min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;padding-bottom:clamp(48px,9vh,96px)}
+#top::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,20,23,.55) 0%,rgba(6,20,23,0) 30%,rgba(6,20,23,0) 50%,rgba(6,20,23,.75) 100%);pointer-events:none}
+#top .wrap{position:relative;width:100%}
+#top h1{font-size:clamp(40px,6.4vw,78px);font-weight:800;max-width:900px;text-shadow:0 4px 40px rgba(0,0,0,.35)}
+#top .lead{font-size:clamp(17px,1.6vw,20px);max-width:600px;margin-top:18px;color:#e3eeee}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.facts span{font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;background:rgba(6,20,23,.5);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.cue{position:absolute;right:0;bottom:0;font-size:13px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:10px}
+.cue i{width:22px;height:36px;border:2px solid rgba(255,255,255,.5);border-radius:12px;position:relative}
+.cue i::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:cue 1.6s infinite}
+@keyframes cue{0%{opacity:0;transform:translateY(0)}40%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+@media(max-width:700px){.cue{display:none}#top::before{background:linear-gradient(180deg,rgba(6,20,23,.6) 0%,rgba(6,20,23,.35) 30%,rgba(6,20,23,.55) 60%,rgba(6,20,23,.8) 100%)}}
+
+/* map */
+#destinations{min-height:130vh;pointer-events:none}
+#destinations .wrap{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;position:sticky;top:92px}
+.mapPanel{pointer-events:auto;padding:24px}
+.mapPanel p.muted{margin-top:10px;font-size:15px}
+.dlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.dlist button{min-height:42px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--glass2);color:#fff;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.dlist button[aria-pressed=true]{background:#fff;color:#0b2226;border-color:#fff}
+.dcard{margin-top:18px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:8px;min-height:190px}
+.dcard .meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--muted);font-weight:600}
+.dcard .meta span{white-space:nowrap}
+.dcard p{font-size:15px;color:#d5e4e3}
+@media(max-width:820px){#destinations{min-height:auto}#destinations .wrap{grid-template-columns:minmax(0,1fr);position:static;padding-top:46vh}}
+
+/* packages */
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 40px;margin-bottom:30px}
+.head p{max-width:520px}
+.ctrls{display:flex;gap:10px}
+.ctrls button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:#fff;cursor:pointer;font-size:20px;backdrop-filter:blur(8px)}
+.track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 26px;scrollbar-width:thin;perspective:1200px}
+.pcard{flex:0 0 min(340px,84vw);scroll-snap-align:start;padding:24px;display:flex;flex-direction:column;gap:14px;transition:transform .25s ease-out,border-color .25s;transform-style:preserve-3d}
+.pcard:hover{border-color:rgba(69,214,196,.5)}
+.pcard .top{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.dur{flex:none;font-size:13px;font-weight:800;background:var(--teal);color:#062022;border-radius:10px;padding:6px 10px;white-space:nowrap}
+.route{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:14px;font-weight:600;color:var(--teal)}
+.route span+span::before{content:"→";margin-right:6px;color:var(--muted)}
+.pcard ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14.5px;color:#cfe0df}
+.pcard li::before{content:"•";color:var(--coral);font-weight:800;margin-right:8px}
+.pcard .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:end;gap:12px;padding-top:14px;border-top:1px dashed var(--line);transform:translateZ(30px)}
+.price small{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.price b{font-size:26px;font-weight:800;white-space:nowrap}
+.note{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* services + fleet */
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.sv{padding:24px;display:grid;gap:10px;align-content:start}
+.sv svg{width:40px;height:40px;color:var(--sun)}
+.sv p{color:var(--muted);font-size:15px}
+.fleet{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:44px}
+.car{padding:20px;display:grid;gap:8px}
+.car svg{height:64px;width:100%;color:var(--teal)}
+.car .seats{font-size:14px;color:var(--muted);font-weight:600}
+
+/* info */
+.info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+.info>div{padding:clamp(22px,3vw,34px)}
+@media(max-width:860px){.info{grid-template-columns:minmax(0,1fr)}}
+.season{display:grid;gap:10px;margin-top:20px}
+.season div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:12px;font-size:15px;padding:12px 14px;border-radius:14px;background:var(--glass2)}
+.season b{white-space:nowrap;color:var(--sun)}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:17px 0;font-weight:700;font-size:16.5px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;line-height:1;color:var(--coral)}
+details[open] summary::after{content:"–"}
+details p{padding:0 0 18px;color:var(--muted);font-size:15px}
+
+/* contact */
+.contact{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px}
+.contact>*{padding:clamp(22px,3vw,34px)}
+@media(max-width:860px){.contact{grid-template-columns:minmax(0,1fr)}}
+.cinfo{display:grid;gap:16px;margin-top:24px}
+.cinfo div{display:grid;grid-template-columns:42px minmax(0,1fr);gap:14px;align-items:start}
+.cinfo i{width:42px;height:42px;border-radius:12px;background:var(--glass2);display:grid;place-items:center}
+.cinfo i svg{width:21px;height:21px;color:var(--sun)}
+.cinfo small{display:block;color:var(--muted);font-size:13px}
+.cinfo a{font-weight:700}
+form.cform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cform .full{grid-column:1/-1}
+@media(max-width:480px){form.cform{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+input,select,textarea{font-family:inherit;font-size:16px;line-height:1.4;color:#fff;background:rgba(0,0,0,.25);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;min-height:46px;width:100%}
+select option{background:#0b2226}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px rgba(69,214,196,.25)}
+::-webkit-calendar-picker-indicator{filter:invert(1)}
+.ok{grid-column:1/-1;background:rgba(69,214,196,.12);border:1px solid rgba(69,214,196,.35);border-radius:14px;padding:14px 16px;font-size:15px;display:none}
+.ok.show{display:block}
+.ok a{color:var(--teal);font-weight:700}
+
+footer{position:relative;z-index:2;background:rgba(4,12,14,.94);color:var(--muted);padding:46px max(4vw,16px) 26px;font-size:15px;border-top:1px solid var(--line)}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:28px}
+footer h4{color:#fff;margin:0 0 12px;font-size:15px}
+footer a{display:block;text-decoration:none;padding:4px 0}
+footer a:hover{color:#fff}
+footer .legal{border-top:1px solid var(--line);margin-top:34px;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px}
+@media(max-width:860px){footer .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
+.wa{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.wa svg{width:30px;height:30px;color:#fff}
+
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s,transform .8s}
+.reveal.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body class="m-hero">
+<div id="loader" role="status"><div><b>Teesta Trails</b>Building the mountains…<i></i></div></div>
+<div id="bg" aria-hidden="true"></div>
+<div id="labels"></div>
+
+<header class="nav" id="nav">
+  <div class="in">
+    <a class="brand" href="#top"><b>Teesta Trails</b><span>Tours &amp; Travels · Siliguri</span></a>
+    <nav class="menu" id="menu" aria-label="Main"><a href="#destinations">3D map</a><a href="#packages">Packages</a><a href="#services">Services</a><a href="#info">Travel info</a><a href="#contact">Contact</a></nav>
+    <a class="btn pri" href="#contact">Plan my trip</a>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main>
+<section id="top" data-shot="hero">
+  <div class="wrap">
+    <h1>Fly the Himalaya first. Then let us take you there.</h1>
+    <p class="lead">Darjeeling, Gangtok, North Sikkim, the Dooars and Bhutan, all a drive away from our office in Siliguri. We plan the route, book the stays, arrange the permits and drive you up.</p>
+    <div class="acts"><a class="btn pri" href="#destinations">Explore the 3D map</a><a class="btn ghost" href="#contact">Get a free quote</a></div>
+    <div class="facts"><span>Pickup at NJP, Bagdogra &amp; Siliguri</span><span>Sikkim &amp; Bhutan permits handled</span><span>24×7 on-trip support</span></div>
+    <div class="cue"><i></i>Scroll to fly</div>
+  </div>
+</section>
+
+<section id="destinations" data-shot="map">
+  <div class="wrap">
+    <div class="glass mapPanel reveal">
+      <h2>Every route starts in Siliguri</h2>
+      <p class="muted">Pick a place, or tap a pin on the map, to fly there and trace the road from our office.</p>
+      <div class="dlist" id="dlist" role="group" aria-label="Destinations"></div>
+      <div class="dcard" id="dcard" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section id="packages" data-shot="orbit">
+  <div class="wrap">
+    <div class="head reveal"><div><h2>Popular tour packages</h2><p class="muted" style="margin-top:10px">Ready-made routes that we tailor to your dates, hotels and group.</p></div>
+      <div class="ctrls"><button type="button" id="prev" aria-label="Previous packages">←</button><button type="button" id="next" aria-label="Next packages">→</button></div></div>
+    <div class="track" id="track" tabindex="0" aria-label="Tour packages"></div>
+    <p class="note">Sample prices per person on twin sharing. Final quotes depend on season, hotel category and vehicle.</p>
+  </div>
+</section>
+
+<section id="services" data-shot="orbit">
+  <div class="wrap">
+    <div class="head reveal"><h2>Everything for the trip, in one place</h2><p class="muted">One number to call for the car, the hotels, the paperwork and the plan B when a road closes.</p></div>
+    <div class="grid3" id="svs"></div>
+    <div class="head reveal" style="margin:56px 0 0"><h2>Our fleet</h2><p class="muted">Well-kept vehicles and drivers who drive these mountain roads every day.</p></div>
+    <div class="fleet" id="cars" style="margin-top:26px"></div>
+  </div>
+</section>
+
+<section id="info" data-shot="high">
+  <div class="wrap info">
+    <div class="glass reveal">
+      <h2>When to go</h2>
+      <p class="muted" style="margin-top:12px">The hills are open all year, but each season gives a different trip.</p>
+      <div class="season">
+        <div><b>Mar – May</b><span>Pleasant days, rhododendrons at Yumthang, clear mornings.</span></div>
+        <div><b>Jun – Sep</b><span>Monsoon greens, but landslides can close roads. Dooars parks shut mid-June to mid-September.</span></div>
+        <div><b>Oct – Dec</b><span>Clearest Kanchenjunga views of the year. Peak season, book early.</span></div>
+        <div><b>Jan – Feb</b><span>Cold and quiet. Snow at Tsomgo, Zero Point and Gurudongmar.</span></div>
+      </div>
+    </div>
+    <div class="glass reveal"><h2>Good to know</h2><div id="faq" style="margin-top:8px"></div></div>
+  </div>
+</section>
+
+<section id="contact" data-shot="home">
+  <div class="wrap contact">
+    <div class="glass reveal">
+      <h2>Tell us where you want to go</h2>
+      <p class="muted" style="margin-top:12px">Send your dates and group size. We usually reply with a full itinerary and quote within a few hours.</p>
+      <div class="cinfo">
+        <div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></i><span><small>Office</small>2nd Floor, Sevoke Road, near Panitanki More, Siliguri, West Bengal 734001</span></div>
+        <div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></i><span><small>Call or WhatsApp</small><a href="tel:+919800000000">+91 98000 00000</a></span></div>
+        <div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg></i><span><small>Email</small><a href="mailto:hello@teestatrails.in">hello@teestatrails.in</a></span></div>
+        <div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></i><span><small>Office hours</small>Mon – Sun, 9:00 am – 8:00 pm · on-trip support 24×7</span></div>
+      </div>
+      <p style="margin-top:24px"><a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=Sevoke+Road+Siliguri">Get directions</a></p>
+    </div>
+    <form class="glass cform reveal" id="cform" novalidate>
+      <label>Your name<input id="cName" autocomplete="name"></label>
+      <label>Phone / WhatsApp<input id="cPhone" type="tel" autocomplete="tel" inputmode="tel"></label>
+      <label>Destination or package<select id="cDest"></select></label>
+      <label>Travel date<input id="cDate" type="date"></label>
+      <label>Adults<input id="cAd" type="number" min="1" value="2"></label>
+      <label>Children<input id="cCh" type="number" min="0" value="0"></label>
+      <label class="full">Anything else we should know?<textarea id="cMsg" rows="4" placeholder="Hotel preference, budget, pickup point, special occasions…"></textarea></label>
+      <button class="btn pri full" type="submit">Send enquiry on WhatsApp</button>
+      <div class="ok" id="ok" role="status"></div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><a class="brand" href="#top"><b style="color:#fff">Teesta Trails</b><span>Tours &amp; Travels · Siliguri</span></a><p style="margin-top:14px;max-width:340px">Tour packages, car rentals, hotel bookings and permits for Darjeeling, Sikkim, the Dooars and Bhutan.</p></div>
+    <div><h4>Explore</h4><a href="#destinations">3D map</a><a href="#packages">Packages</a><a href="#services">Car rental</a><a href="#info">Travel info</a></div>
+    <div><h4>Top tours</h4><a href="#packages">Darjeeling &amp; Gangtok</a><a href="#packages">North Sikkim</a><a href="#packages">Dooars safari</a><a href="#packages">Bhutan</a></div>
+    <div><h4>Contact</h4><a href="tel:+919800000000">+91 98000 00000</a><a href="mailto:hello@teestatrails.in">hello@teestatrails.in</a><a href="#contact">Sevoke Road, Siliguri</a></div>
+  </div>
+  <div class="wrap legal" style="display:flex"><span>© <span id="yr"></span> Teesta Trails Tours &amp; Travels. All rights reserved.</span><span>Privacy · Terms · Cancellation policy</span></div>
+</footer>
+
+<a class="wa" href="https://wa.me/919800000000" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg></a>
+
+<script type="module">
+const WA = '919800000000'; // client's WhatsApp number, country code first, no +
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- content ---------- */
+const HUB = {n:'Siliguri', lon:88.43, lat:26.71};
+const DESTS = [
+  {n:'Darjeeling',tag:'Hill station',km:65,hr:'3 h',best:'Mar–May, Oct–Dec',lon:88.26,lat:27.04,d:'Tiger Hill sunrise over Kanchenjunga, the toy train, tea estates and the Mall Road.'},
+  {n:'Gangtok',tag:'Sikkim',km:115,hr:'4.5 h',best:'Mar–Jun, Oct–Dec',lon:88.61,lat:27.33,d:'MG Marg, Rumtek and Enchey monasteries, Tsomgo Lake and Nathula Pass.'},
+  {n:'North Sikkim',tag:'High altitude',km:240,hr:'9 h',best:'Apr–Jun, Oct–Dec',lon:88.74,lat:27.69,d:'Lachung, Yumthang Valley, Zero Point and Gurudongmar Lake at 17,800 ft.'},
+  {n:'Kalimpong',tag:'Hill station',km:70,hr:'3 h',best:'Year round',lon:88.47,lat:27.06,d:'Quiet ridgetop town of nurseries, Deolo Hill views and Durpin Monastery.'},
+  {n:'Dooars',tag:'Wildlife',km:80,hr:'2 h',best:'Oct–May',lon:88.80,lat:26.78,d:'Gorumara and Jaldapara jeep and elephant safaris, one-horned rhino, forest lodges.'},
+  {n:'Pelling',tag:'West Sikkim',km:135,hr:'5 h',best:'Mar–May, Oct–Dec',lon:88.24,lat:27.30,d:'Skywalk, Pemayangtse Monastery, Khecheopalri Lake and close-up Kanchenjunga views.'},
+  {n:'Mirik',tag:'Day trip',km:50,hr:'2 h',best:'Year round',lon:88.18,lat:26.89,d:'Sumendu Lake boating, orange orchards and the Gopaldhara tea estate.'},
+  {n:'Bhutan',tag:'International',km:160,hr:'4 h to border',best:'Mar–May, Sep–Nov',lon:89.64,lat:27.47,d:'Enter at Jaigaon–Phuentsholing for Thimphu, Paro, Tiger\'s Nest and Punakha Dzong.'}
+];
+const PKGS = [
+  {t:'Darjeeling Weekend',dur:'2N / 3D',r:['Siliguri','Darjeeling','Siliguri'],inc:['Tiger Hill sunrise & Batasia Loop','Tea garden visit','Hotel with breakfast','Private car with driver'],p:6499,to:'Darjeeling'},
+  {t:'Darjeeling & Gangtok Classic',dur:'5N / 6D',r:['NJP','Gangtok','Tsomgo Lake','Darjeeling','NJP'],inc:['Tsomgo Lake & Baba Mandir','Darjeeling sightseeing','Hotels with breakfast & dinner','Permits arranged'],p:16999,to:'Gangtok'},
+  {t:'North Sikkim Explorer',dur:'3N / 4D',r:['Gangtok','Lachung','Yumthang','Lachen','Gurudongmar'],inc:['Yumthang Valley & Zero Point','Gurudongmar Lake','All meals in Lachung & Lachen','Restricted-area permits'],p:11499,to:'North Sikkim'},
+  {t:'Dooars Jungle Escape',dur:'2N / 3D',r:['Siliguri','Lataguri','Jaldapara','Siliguri'],inc:['Gorumara jeep safari','Jaldapara safari','Forest-side resort, all meals','Tribal dance evening'],p:7999,to:'Dooars'},
+  {t:'Kalimpong & Pelling Retreat',dur:'4N / 5D',r:['Siliguri','Kalimpong','Pelling','Siliguri'],inc:['Deolo Hill & Durpin Monastery','Pelling Skywalk','Khecheopalri Lake','Hotels with breakfast'],p:14499,to:'Pelling'},
+  {t:'Himalayan Honeymoon',dur:'6N / 7D',r:['Bagdogra','Gangtok','Pelling','Darjeeling','Bagdogra'],inc:['Valley-view rooms','Candlelight dinner & cake','Flower bed decoration','Private car throughout'],p:24999,to:'Gangtok'},
+  {t:'Bhutan Discovery',dur:'6N / 7D',r:['Siliguri','Phuentsholing','Thimphu','Punakha','Paro'],inc:['Tiger\'s Nest hike','Punakha Dzong & Dochula Pass','Entry permits & SDF handled','Hotels with breakfast & dinner'],p:28999,to:'Bhutan'},
+  {t:'Tea & Toy Train Family Tour',dur:'3N / 4D',r:['NJP','Mirik','Darjeeling','NJP'],inc:['Toy train joy ride','Mirik Lake boating','Zoo & Mountaineering Institute','Family rooms with breakfast'],p:9499,to:'Mirik'}
+];
+const ICON = {
+  car:'<path d="M5 17h14M3 13l2-5a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 8l2 5v4a1 1 0 0 1-1 1h-1M3 13v4a1 1 0 0 0 1 1h1M3 13h18"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/>',
+  bed:'<path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',
+  doc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  ticket:'<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13 6v12" stroke-dasharray="2 2"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M22 20a7 7 0 0 0-4-6.3"/>',
+  map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'
+};
+const SVCS = [
+  ['map','Custom tour packages','Itineraries built around your dates, pace and budget, from weekend breaks to two-week circuits.'],
+  ['car','Car rental with driver','Sedans, SUVs and Tempo Travellers for local use, airport and station transfers or full tours.'],
+  ['bed','Hotel & homestay booking','Handpicked stays from budget homestays to luxury resorts, with views that match the photos.'],
+  ['doc','Permits & paperwork','Inner Line and restricted-area permits for Tsomgo, Nathula and North Sikkim, and Bhutan entry.'],
+  ['ticket','Train & flight tickets','Bookings for New Jalpaiguri (NJP) and Bagdogra (IXB) arrivals and departures.'],
+  ['users','Group & corporate tours','School trips, family reunions, offsites and pilgrim groups with dedicated coordinators.']
+];
+const CARS = [
+  ['Sedan','Swift Dzire / Etios','4 passengers · 2 bags','<path d="M14 50l8-16a6 6 0 0 1 5-3h44a8 8 0 0 1 6 3l12 12 18 3a6 6 0 0 1 5 6v4H10v-4a5 5 0 0 1 4-5zM30 35h18v12H25zM53 35h16l9 12H53z"/><circle cx="32" cy="58" r="7"/><circle cx="94" cy="58" r="7"/>'],
+  ['SUV','Innova Crysta','6–7 passengers · AC','<path d="M10 56V40l10-14h62l14 14 12 3v13zM24 30h22v12H17zM50 30h28l10 12H50z"/><circle cx="30" cy="58" r="7"/><circle cx="92" cy="58" r="7"/>'],
+  ['MUV','Ertiga / Xylo','6 passengers · budget friendly','<path d="M10 56V42l12-14h58l14 14 14 3v11zM26 32h20v11H19zM50 32h26l10 11H50z"/><circle cx="30" cy="58" r="7"/><circle cx="92" cy="58" r="7"/>'],
+  ['Hill SUV','Bolero / Sumo','8–10 passengers · North Sikkim','<path d="M10 56V36l6-12h70l4 12h18v20zM20 28h22v10H16zM46 28h34v10H46zM18 18h64"/><circle cx="30" cy="58" r="8"/><circle cx="90" cy="58" r="8"/>'],
+  ['Group van','Tempo Traveller','12–17 passengers · push-back seats','<path d="M6 56V22a4 4 0 0 1 4-4h82l16 18 6 4v16zM14 24h16v12H14zM36 24h16v12H36zM58 24h16v12H58zM80 24h10l12 12H80z"/><circle cx="26" cy="58" r="7"/><circle cx="94" cy="58" r="7"/>']
+];
+const FAQ = [
+  ['Which permits are needed for Sikkim?','Indian travellers need a permit for Tsomgo Lake, Nathula Pass and North Sikkim (Lachung, Lachen, Gurudongmar). Foreign nationals need a Restricted Area Permit to enter Sikkim, and Nathula is open to Indian nationals only. We apply for all of these; just send ID copies and passport-size photos.'],
+  ['Where do you pick us up from?','From New Jalpaiguri (NJP) railway station, Bagdogra airport (IXB), Siliguri bus terminus or any hotel in Siliguri. Pickup and drop are included in every package.'],
+  ['What documents do we need for Bhutan?','Indian nationals can enter with a valid passport or voter ID card. Bhutan also charges a Sustainable Development Fee per person per night, which we include in Bhutan quotes. Children need a passport or birth certificate.'],
+  ['Can the itinerary be changed?','Yes. Every package is a starting point. Add days, swap hotels, change the vehicle or reroute around weather. You approve the final plan before paying.'],
+  ['How do we pay and what is the cancellation policy?','A small advance confirms the booking and the balance is paid before the trip starts, by UPI, bank transfer or card. Cancellation charges depend on how close to travel you cancel; the exact terms are listed on your quote.']
+];
+
+/* ---------- page UI (works without 3D) ---------- */
+const $ = (id) => document.getElementById(id);
+const inr = (n) => '₹' + n.toLocaleString('en-IN');
+const ico = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+
+$('track').innerHTML = PKGS.map(p => `
+  <article class="glass pcard">
+    <div class="top"><h3>${p.t}</h3><span class="dur">${p.dur}</span></div>
+    <div class="route">${p.r.map(x => `<span>${x}</span>`).join('')}</div>
+    <ul>${p.inc.map(x => `<li>${x}</li>`).join('')}</ul>
+    <div class="foot"><div class="price"><small>Starting from</small><b>${inr(p.p)}</b></div><button class="btn pri" type="button" data-pkg="${p.t}">Enquire</button></div>
+  </article>`).join('');
+$('svs').innerHTML = SVCS.map(([i, t, d]) => `<div class="glass sv reveal">${ico(i)}<h3>${t}</h3><p>${d}</p></div>`).join('');
+$('cars').innerHTML = CARS.map(([t, m, s, svg]) => `<div class="glass car reveal"><svg viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">${svg}</svg><span class="tag" style="justify-self:start">${t}</span><h3>${m}</h3><div class="seats">${s}</div><a class="btn ghost" style="min-height:42px" href="#contact" data-car="${m}">Book this car</a></div>`).join('');
+$('faq').innerHTML = FAQ.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${q}</summary><p>${a}</p></details>`).join('');
+$('dlist').innerHTML = DESTS.map((d, i) => `<button type="button" data-i="${i}" aria-pressed="false">${d.n}</button>`).join('');
+
+const opts = ['Not sure yet – suggest a plan', ...DESTS.map(d => d.n), ...PKGS.map(p => p.t + ' (' + p.dur + ')'), 'Car rental only'];
+$('cDest').innerHTML = opts.map(o => `<option>${o}</option>`).join('');
+const setDest = (txt) => { const o = [...$('cDest').options].find(x => x.text.startsWith(txt)); if (o) $('cDest').value = o.text; };
+const goContact = () => { $('contact').scrollIntoView(); $('cName').focus({preventScroll:true}); };
+
+let selectDest = () => {};
+const showDest = (i) => {
+  document.querySelectorAll('#dlist button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i == i));
+  if (i < 0) { $('dcard').innerHTML = `<span class="tag" style="justify-self:start">Overview</span><h3>Siliguri, the gateway</h3><p>Between the Bagdogra airport and New Jalpaiguri station, Siliguri sits where the plains meet the hills. Darjeeling is about three hours up; Gangtok and the Bhutan border about four.</p>`; return; }
+  const d = DESTS[i];
+  $('dcard').innerHTML = `<span class="tag" style="justify-self:start">${d.tag}</span><h3>${d.n}</h3><div class="meta"><span>${d.km} km from Siliguri</span><span>~${d.hr} drive</span><span>Best: ${d.best}</span></div><p>${d.d}</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px"><button class="btn pri" type="button" data-plan="${d.n}">Plan a ${d.n} trip</button><button class="btn ghost" type="button" data-overview>Back to overview</button></div>`;
+};
+showDest(-1);
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  const di = t.closest('[data-i]'); if (di) selectDest(+di.dataset.i);
+  if (t.closest('[data-overview]')) selectDest(-1);
+  const pl = t.closest('[data-plan]'); if (pl) { setDest(pl.dataset.plan); goContact(); }
+  const pk = t.closest('[data-pkg]'); if (pk) { setDest(pk.dataset.pkg); goContact(); }
+  const c = t.closest('[data-car]'); if (c) { setDest('Car rental only'); $('cMsg').value = 'Vehicle: ' + c.dataset.car + '\n'; }
+});
+
+// carousel
+const track = $('track');
+const step = () => (track.querySelector('.pcard')?.offsetWidth || 320) + 20;
+$('prev').onclick = () => track.scrollBy({left: -step(), behavior: REDUCED ? 'auto' : 'smooth'});
+$('next').onclick = () => track.scrollBy({left: step(), behavior: REDUCED ? 'auto' : 'smooth'});
+track.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); $('next').click(); } if (e.key === 'ArrowLeft') { e.preventDefault(); $('prev').click(); } });
+if (!REDUCED && matchMedia('(hover:hover)').matches) {
+  track.addEventListener('pointermove', e => {
+    const c = e.target.closest('.pcard'); if (!c) return;
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    c.style.transform = `rotateY(${x * 12}deg) rotateX(${-y * 10}deg) translateY(-4px)`;
+  });
+  track.addEventListener('pointerout', e => { const c = e.target.closest('.pcard'); if (c && !c.contains(e.relatedTarget)) c.style.transform = ''; });
+}
+
+// form
+const today = new Date(); const pad = n => String(n).padStart(2, '0');
+$('cDate').min = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+$('yr').textContent = today.getFullYear();
+$('cform').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim(), ok = $('ok');
+  if (!v('cName') || v('cPhone').replace(/\D/g, '').length < 10) { ok.textContent = 'Please add your name and a 10-digit phone number so we can reach you.'; ok.classList.add('show'); return; }
+  const msg = `Hello Teesta Trails, I'd like a quote.\nName: ${v('cName')}\nPhone: ${v('cPhone')}\nTrip: ${v('cDest')}\nDate: ${v('cDate') || 'Flexible'}\nAdults: ${v('cAd')} · Children: ${v('cCh')}\n${v('cMsg')}`;
+  const url = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg);
+  ok.innerHTML = 'Thanks, ' + v('cName').replace(/[<>&"']/g, '') + '! WhatsApp should open with your enquiry ready to send. If it does not, <a href="' + url + '">tap here</a> or call +91 98000 00000.';
+  ok.classList.add('show');
+  try { window.open(url, '_blank', 'noopener'); } catch (err) {}
+});
+
+// nav
+const burger = $('burger'), menu = $('menu');
+burger.onclick = () => { const o = menu.classList.toggle('open'); burger.setAttribute('aria-expanded', o); };
+menu.onclick = e => { if (e.target.tagName === 'A') { menu.classList.remove('open'); burger.setAttribute('aria-expanded', false); } };
+addEventListener('scroll', () => $('nav').classList.toggle('solid', scrollY > 40), {passive:true});
+
+const rio = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('on'); rio.unobserve(en.target); } }), {threshold: .1});
+document.querySelectorAll('.reveal').forEach(el => rio.observe(el));
+
+// which section is in the middle of the screen drives the camera
+let shot = 'hero';
+const sio = new IntersectionObserver(es => es.forEach(en => {
+  if (en.isIntersecting) { shot = en.target.dataset.shot; document.body.className = 'm-' + shot; }
+}), {rootMargin: '-50% 0px -50% 0px'});
+document.querySelectorAll('section[data-shot]').forEach(s => sio.observe(s));
+
+/* ---------- 3D scene ---------- */
+const hideLoader = () => $('loader').classList.add('done');
+setTimeout(hideLoader, 6000);
+
+try {
+  const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  build(THREE);
+} catch (err) {
+  console.warn('3D scene unavailable, showing static background.', err);
+  hideLoader();
+}
+
+function build(THREE) {
+  const box = $('bg');
+  const small = innerWidth < 700;
+  const renderer = new THREE.WebGLRenderer({antialias: !small, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  box.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const FOG = new THREE.Color('#7d6f8f');
+  scene.fog = new THREE.Fog(FOG, 90, 340);
+  const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .5, 1200);
+
+  // sky dome
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: {top: {value: new THREE.Color('#0a1830')}, mid: {value: new THREE.Color('#4a4d78')}, hor: {value: new THREE.Color('#f0a07e')}},
+    vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 hor; varying vec3 vP; void main(){ float h = vP.y; vec3 c = mix(hor, mid, smoothstep(-0.02, 0.18, h)); c = mix(c, top, smoothstep(0.18, 0.6, h)); gl_FragColor = vec4(c, 1.0); }'
+  }));
+  scene.add(sky);
+
+  // stars
+  const sg = new THREE.BufferGeometry(), sp = [];
+  for (let i = 0; i < 500; i++) { const a = Math.random() * Math.PI * 2, y = .25 + Math.random() * .75, r = Math.sqrt(1 - y * y); sp.push(Math.cos(a) * r * 560, y * 560, Math.sin(a) * r * 560); }
+  sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+  scene.add(new THREE.Points(sg, new THREE.PointsMaterial({color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: .75, fog: false})));
+
+  // lights: low western sun for alpenglow
+  const sun = new THREE.DirectionalLight('#ffbf94', 2.6); sun.position.set(-160, 70, 60); scene.add(sun);
+  scene.add(new THREE.HemisphereLight('#9db8ff', '#1d2a26', .9));
+
+  // terrain height field
+  const hash = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const noise = (x, z) => {
+    const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+    const a = hash(i, j), b = hash(i + 1, j), c = hash(i, j + 1), d = hash(i + 1, j + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+  const fbm = (x, z) => { let s = 0, a = .5, f = 1; for (let o = 0; o < 5; o++) { s += a * noise(x * f, z * f); f *= 2.03; a *= .5; } return s; };
+  const ridged = (x, z) => { let s = 0, a = .5, f = 1; for (let o = 0; o < 4; o++) { const n = 1 - Math.abs(noise(x * f, z * f) * 2 - 1); s += a * n * n; f *= 2.1; a *= .5; } return s; };
+  const sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const toX = (lon) => (lon - 88.9) * 100, toZ = (lat) => -(lat - 27.2) * 100;
+  const RIVER = [[-16, -49], [-22, -30], [-31, -10], [-36, 6], [-40, 22], [-42, 38], [-41, 60], [-38, 82]];
+  const segD = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(px - ax - t * dx, pz - az - t * dz); };
+  const riverD = (x, z) => { let m = 1e9; for (let k = 0; k < RIVER.length - 1; k++) m = Math.min(m, segD(x, z, ...RIVER[k], ...RIVER[k + 1])); return m; };
+  const H = (x, z) => {
+    const n = sm(44, 18, z) * .5 + sm(18, -62, z) * .5;
+    let h = n * 16 + fbm(x * .04 + 3, z * .04) * (2 + 14 * n) + ridged(x * .05 + 9, z * .05 + 4) * 16 * n * n;
+    h += 24 * Math.exp(-((x + 75) ** 2 + (z + 50) ** 2) / 160);
+    h += sm(-28, -72, z) * 12;
+    const rd = riverD(x, z); h -= 7 * n * Math.exp(-rd * rd / 26);
+    const plain = .4 + fbm(x * .08, z * .08) * 1.2;
+    return plain + (h - plain) * sm(.02, .3, n);
+  };
+
+  const W = 320, D = 210, SX = small ? 200 : 300, SZ = small ? 132 : 200;
+  const geo = new THREE.PlaneGeometry(W, D, SX, SZ); geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) pos.setY(i, H(pos.getX(i), pos.getZ(i)));
+  const tg = geo.toNonIndexed(); tg.computeVertexNormals();
+  const tp = tg.attributes.position, tn = tg.attributes.normal, cols = new Float32Array(tp.count * 3);
+  const C = {plain: new THREE.Color('#41703f'), field: new THREE.Color('#5d8a45'), forest: new THREE.Color('#244a33'), rock: new THREE.Color('#6b6474'), snow: new THREE.Color('#f4f1f6'), river: new THREE.Color('#2fb7a8')};
+  const tmp = new THREE.Color();
+  for (let i = 0; i < tp.count; i += 3) {
+    const x = (tp.getX(i) + tp.getX(i + 1) + tp.getX(i + 2)) / 3, y = (tp.getY(i) + tp.getY(i + 1) + tp.getY(i + 2)) / 3, z = (tp.getZ(i) + tp.getZ(i + 1) + tp.getZ(i + 2)) / 3;
+    const slope = 1 - tn.getY(i), j = fbm(x * .2, z * .2);
+    if (y > 27 + j * 8 && slope < .55) tmp.copy(C.snow);
+    else if ((slope > .42 && y > 8) || y > 22 + j * 6) tmp.copy(C.rock).lerp(C.forest, Math.max(0, .5 - slope));
+    else if (y < 2.2) tmp.copy(C.plain).lerp(C.field, hash(Math.floor(x / 3), Math.floor(z / 3)) * .8);
+    else tmp.copy(C.forest).lerp(C.plain, Math.max(0, 1 - y / 10) * .5);
+    if (riverD(x, z) < 1.4 && y < 14) tmp.copy(C.river);
+    for (let k = 0; k < 3; k++) { cols[(i + k) * 3] = tmp.r; cols[(i + k) * 3 + 1] = tmp.g; cols[(i + k) * 3 + 2] = tmp.b; }
+  }
+  tg.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  const terrain = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({vertexColors: true, flatShading: true, roughness: .92, metalness: 0}));
+  scene.add(terrain);
+  // haze plane under edges
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshBasicMaterial({color: '#2c4d31'}));
+  base.rotation.x = -Math.PI / 2; base.position.y = -.2; scene.add(base);
+
+  // pins & labels
+  const P = (lon, lat, lift = 0) => { const x = toX(lon), z = toZ(lat); return new THREE.Vector3(x, H(x, z) + lift, z); };
+  const hubPos = P(HUB.lon, HUB.lat);
+  const pinGroup = new THREE.Group(); scene.add(pinGroup);
+  const rings = [];
+  const mkPin = (p, color, big) => {
+    const g = new THREE.Group(); g.position.copy(p);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, big ? 7 : 5, 6), new THREE.MeshBasicMaterial({color, transparent: true, opacity: .8}));
+    stem.position.y = (big ? 7 : 5) / 2; g.add(stem);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(big ? 1.1 : .8, 16, 12), new THREE.MeshBasicMaterial({color})); head.position.y = big ? 7 : 5; g.add(head);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.6, 40), new THREE.MeshBasicMaterial({color, transparent: true, side: THREE.DoubleSide, fog: false}));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = .4; g.add(ring); rings.push(ring);
+    pinGroup.add(g); return g;
+  };
+  mkPin(hubPos, '#ff6a48', true);
+  const destPos = DESTS.map(d => P(d.lon, d.lat));
+  destPos.forEach(p => mkPin(p, '#45d6c4'));
+
+  const labels = [];
+  const addLabel = (text, p, cls, i) => {
+    const el = document.createElement(i === undefined ? 'span' : 'button');
+    el.className = 'pin ' + cls; el.textContent = text; el.tabIndex = -1;
+    if (i !== undefined) { el.type = 'button'; el.dataset.i = i; }
+    $('labels').appendChild(el); labels.push({el, p: p.clone().add(new THREE.Vector3(0, cls === 'hub' ? 8.5 : 6.5, 0))});
+    return el;
+  };
+  addLabel('Siliguri · our office', hubPos, 'hub');
+  const destLabels = DESTS.map((d, i) => addLabel(d.n, destPos[i], '', i));
+  addLabel('Kanchenjunga 8,586 m', P(88.15, 27.70, 2), 'peak');
+
+  // routes from Siliguri
+  const routes = destPos.map(p => {
+    const pts = [];
+    for (let k = 0; k <= 60; k++) {
+      const t = k / 60, x = hubPos.x + (p.x - hubPos.x) * t, z = hubPos.z + (p.z - hubPos.z) * t;
+      const y = Math.max(H(x, z) + 1.5, hubPos.y + (p.y - hubPos.y) * t + Math.sin(Math.PI * t) * (6 + hubPos.distanceTo(p) * .12));
+      pts.push(new THREE.Vector3(x, y + (t === 0 || t === 1 ? 5 : 0) * 0, z));
+    }
+    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 90, .32, 6, false);
+    g.setDrawRange(0, 0);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: '#ffd28a', fog: false, transparent: true, opacity: .95}));
+    scene.add(m); return {m, total: g.index.count, prog: 0};
+  });
+  // faint web of all routes for the overview
+  const web = new THREE.Group(); scene.add(web);
+  destPos.forEach(p => {
+    const pts = []; for (let k = 0; k <= 40; k++) { const t = k / 40, x = hubPos.x + (p.x - hubPos.x) * t, z = hubPos.z + (p.z - hubPos.z) * t; pts.push(new THREE.Vector3(x, Math.max(H(x, z) + 1.2, hubPos.y + (p.y - hubPos.y) * t + Math.sin(Math.PI * t) * (6 + hubPos.distanceTo(p) * .12)), z)); }
+    web.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({color: '#ffffff', transparent: true, opacity: .35, dashSize: 1.2, gapSize: .8, fog: false})));
+    web.children.at(-1).computeLineDistances();
+  });
+
+  // drifting cloud sprites
+  const cc = document.createElement('canvas'); cc.width = cc.height = 128;
+  const cx = cc.getContext('2d'), gr = cx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 128, 128);
+  const cloudTex = new THREE.CanvasTexture(cc), clouds = [];
+  for (let i = 0; i < 14; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({map: cloudTex, transparent: true, opacity: .22 + Math.random() * .2, depthWrite: false, color: '#ffe3d8'}));
+    s.position.set(-100 + Math.random() * 200, 26 + Math.random() * 16, -70 + Math.random() * 120); s.scale.set(40 + Math.random() * 40, 12 + Math.random() * 8, 1);
+    s.userData.v = .6 + Math.random() * .8; scene.add(s); clouds.push(s);
+  }
+
+  // camera shots
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const SHOTS = {
+    hero: {pos: V(-30, 24, 92), look: V(-52, 18, -40), fog: [80, 330]},
+    map: {pos: V(-2, 200, 92), look: V(-2, 0, -4), fog: [240, 620]},
+    high: {pos: V(60, 70, 40), look: V(-40, 20, -40), fog: [120, 420]},
+    home: {pos: V(-20, 16, 84), look: V(-48, 6, 40), fog: [90, 360]}
+  };
+  const mobMap = {pos: V(-10, 230, 95), look: V(-10, 0, 2)};
+  const panel = document.querySelector('.mapPanel');
+  let viewOff = 0, viewOffY = 0;
+  let selected = -1;
+  const goalPos = new THREE.Vector3(), goalLook = new THREE.Vector3(), look = SHOTS.hero.look.clone();
+  camera.position.copy(SHOTS.hero.pos);
+
+  selectDest = (i) => {
+    selected = i; showDest(i);
+    destLabels.forEach((l, k) => l.classList.toggle('on', k === i));
+    routes.forEach((r, k) => { if (k !== i) { r.prog = 0; r.m.geometry.setDrawRange(0, 0); } });
+    if (shot !== 'map' && i >= 0) $('destinations').scrollIntoView();
+  };
+
+  let mx = 0, my = 0;
+  addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, {passive: true});
+  addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+  const clock = new THREE.Clock(), v3 = new THREE.Vector3();
+  let first = true;
+  renderer.setAnimationLoop(() => {
+    const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+    if (shot === 'orbit') {
+      const a = t * .06; goalLook.set(-42, 14, -14); goalPos.set(-42 + Math.cos(a) * 85, 46, -14 + Math.sin(a) * 85);
+    } else if (shot === 'map' && selected >= 0) {
+      const p = destPos[selected], sep = Math.max(40, Math.hypot(p.x - hubPos.x, p.z - hubPos.z));
+      goalLook.copy(p).lerp(hubPos, .5); goalLook.y = 4;
+      goalPos.copy(goalLook).add(V(0, sep * 1.25 + 40, sep * .75 + 34));
+    } else {
+      const s = shot === 'map' && innerWidth < 820 ? mobMap : (SHOTS[shot] || SHOTS.hero); goalPos.copy(s.pos); goalLook.copy(s.look);
+      if (shot === 'hero' && !REDUCED) { goalPos.x += Math.sin(t * .12) * 10 + mx * 10; goalPos.y += -my * 5; }
+    }
+    const f = SHOTS[shot]?.fog || SHOTS.map.fog;
+    const k = REDUCED ? 1 : 1 - Math.pow(.0015, dt);
+    camera.position.lerp(goalPos, k * .9); look.lerp(goalLook, k);
+    camera.lookAt(look);
+    const wide = innerWidth >= 820, rect = panel.getBoundingClientRect(), pr = wide ? rect.right : 0;
+    const pt = wide ? innerHeight : Math.min(innerHeight, Math.max(innerHeight * .5, rect.top));
+    const wantOff = shot === 'map' ? (wide ? pr / 2 : 0) : 0, wantOffY = shot === 'map' && !wide ? innerHeight / 2 - (70 + pt) / 2 : 0;
+    viewOff += (wantOff - viewOff) * k; viewOffY += (wantOffY - viewOffY) * k;
+    const wantFov = shot === 'map' && !wide ? 68 : 50;
+    if (Math.abs(camera.fov - wantFov) > .01) camera.fov += (wantFov - camera.fov) * k;
+    camera.setViewOffset(innerWidth, innerHeight, -viewOff, viewOffY, innerWidth, innerHeight);
+    scene.fog.near += (f[0] - scene.fog.near) * k; scene.fog.far += (f[1] - scene.fog.far) * k;
+
+    rings.forEach((r, i) => { const s = 1 + ((t * .6 + i * .13) % 1) * 2.2; r.scale.set(s, s, s); r.material.opacity = .9 * (1 - (s - 1) / 2.2); });
+    const showMap = shot === 'map';
+    pinGroup.visible = showMap;
+    web.visible = showMap && selected < 0;
+    routes.forEach((r, i) => {
+      const on = showMap && i === selected; r.m.visible = on;
+      if (on && r.prog < 1) { r.prog = Math.min(1, r.prog + dt * (REDUCED ? 99 : .8)); r.m.geometry.setDrawRange(0, Math.floor(r.total * r.prog / 3) * 3); }
+    });
+    clouds.forEach(c => { c.position.x += c.userData.v * dt * 2; if (c.position.x > 120) c.position.x = -120; });
+
+    if (showMap) for (const l of labels) {
+      v3.copy(l.p).project(camera);
+      const sx = (v3.x * .5 + .5) * innerWidth, sy = (-v3.y * .5 + .5) * innerHeight;
+      const vis = v3.z < 1 && sx > (wide ? pr + 50 : 0) && sx < innerWidth && sy > 80 && sy < (wide ? innerHeight : pt - 16);
+      l.el.style.visibility = vis ? 'visible' : 'hidden';
+      if (vis) l.el.style.transform = `translate(${sx}px,${sy}px) translate(-50%,-50%)`;
+    }
+    renderer.render(scene, camera);
+    if (first) { first = false; hideLoader(); }
+  });
+}
+</script>
+</body>
+</html>
