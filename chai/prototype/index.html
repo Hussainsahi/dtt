@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chai Pass prototype</title>
+<meta name="claude:search" content="A clickable prototype of a monthly chai membership website for a tea stall: customer pages, mobile OTP login, a dashboard with a claim button and cooldown countdown, a staff confirmation queue and an admin dashboard. Data stays in the viewer's browser and a demo clock moves time to test the 60-minute rule. Deep tea-brown and tea-leaf green design, like a cafe loyalty app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdfa,#15100c);--ink:light-dark(#22150e,#f3e8dc);--mute:light-dark(#6c5a4d,#bba897);--line:light-dark(#eadfd3,#3a2c22);--panel:light-dark(#f6eee4,#211812);--card:light-dark(#fff,#1c140f);--chai:#3a2116;--chai2:#55311f;--leaf:#12884a;--okbg:light-dark(#dcf3e5,#123522);--okink:light-dark(#0b5a31,#8fe0b0);--badbg:light-dark(#fde4e1,#3d1714);--badink:light-dark(#9e1f14,#ffaaa1);--warnbg:light-dark(#fdf0d2,#3a2c0c);--warnink:light-dark(#7a5200,#f5cf7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0 0 .45em;font-weight:700}
+h1{font-size:clamp(34px,5.2vw,52px)}h2{font-size:clamp(24px,3.2vw,34px)}h3{font-size:19px}
+p{margin:0 0 .8em}a{color:inherit}small,.mute{color:var(--mute)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(28px,4.5vw,64px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.two{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,24px)}
+.panel{background:var(--panel)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;border:0;background:var(--leaf);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
+.btn.alt{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn.dark{background:var(--chai);color:#fff}
+.btn.red{background:#b3261e;color:#fff}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:15px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid #f0a92b;outline-offset:2px}
+input,select,textarea{font:16px Inter,sans-serif;min-height:44px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+textarea{min-height:120px;font:13px/1.4 ui-monospace,Menlo,monospace}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--leaf)}
+label{display:grid;gap:6px;font-weight:500;font-size:15px}
+label.inl{display:flex;align-items:center;gap:8px}
+form{display:grid;gap:14px}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--panel);white-space:nowrap}
+.ok{background:var(--okbg);color:var(--okink)}.bad{background:var(--badbg);color:var(--badink)}.warn{background:var(--warnbg);color:var(--warnink)}
+.note{padding:12px 14px;border-radius:12px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+#proto{background:#1f120b;color:#f1dcc6;font-size:13px;padding:6px max(16px,4vw);display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+#proto b{color:#fff}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:16px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px Sora,sans-serif;text-decoration:none;flex:none}
+nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+nav a{flex:none;padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:500;font-size:15px}
+nav a[aria-current]{background:var(--panel)}
+nav a.cta{background:var(--chai);color:#fff}
+.hero{background:var(--chai);color:#f8ecdf}
+.heroin{display:grid;gap:clamp(20px,4vw,56px);grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:center}
+.lead{font-size:clamp(18px,2vw,21px);color:#ecd6c0;max-width:34ch}
+.hero .btn.alt{color:#fff}
+.art svg{width:100%;height:auto;display:block}
+.facts{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));border-block:1px solid var(--line)}
+.facts div{padding:22px 18px;border-inline-end:1px solid var(--line)}
+.facts b{display:block;font:700 clamp(28px,3.4vw,40px)/1.1 Sora,sans-serif;color:var(--leaf)}
+.steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));counter-reset:s}
+.steps li{list-style:none;padding:16px;border-radius:16px;background:var(--panel);counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--chai);color:#fff;font:700 16px Sora,sans-serif;margin-bottom:10px}
+.steps{padding:0;margin:0}
+.ctaband{background:var(--leaf);color:#fff}
+footer{background:#1f120b;color:#e6d2bf;font-size:15px}
+footer a{color:#fff;text-decoration:none}
+.fgrid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.fgrid div{display:grid;gap:6px;align-content:start}
+.pass{background:linear-gradient(135deg,#4a2a1b,#2c180f);color:#f8ecdf;border-radius:22px;padding:22px;display:grid;gap:14px;position:relative;overflow:hidden}
+.pass .nm{font:700 clamp(24px,3vw,30px)/1.1 Sora,sans-serif}
+.pass dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0}
+.pass dt{font-size:13px;color:#d6bca4}.pass dd{margin:0;font-weight:600}
+.claim{display:grid;gap:14px}
+.claimbtn{width:100%;min-height:76px;font:700 24px Sora,sans-serif;border-radius:18px;letter-spacing:.01em}
+.success{background:var(--okbg);color:var(--okink);border-radius:16px;padding:16px;text-align:center;font:700 clamp(22px,3vw,28px) Sora,sans-serif}
+.success small{display:block;font:500 15px Inter,sans-serif;color:inherit;margin-top:4px}
+.big{font:700 clamp(28px,4vw,40px)/1.1 Sora,sans-serif}
+.cdbox{font:700 clamp(30px,5vw,46px)/1 Sora,sans-serif;font-variant-numeric:tabular-nums}
+.banner{background:#f0a92b;color:#2a1608;border-radius:16px;padding:16px;display:flex;gap:12px;align-items:start;justify-content:space-between;flex-wrap:wrap}
+.qcard{border:2px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:8px;background:var(--card)}
+.qcard.fresh{border-color:var(--leaf)}
+.qname{font:700 clamp(26px,4vw,34px)/1.1 Sora,sans-serif}
+.qact{display:grid;grid-template-columns:2fr 1fr;gap:10px}.qact .btn{min-height:56px;font-size:18px}
+.flash{animation:fl 1.2s 2}@keyframes fl{50%{background:var(--okbg)}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px}
+.tabs button{flex:none;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--chai);color:#fff;border-color:var(--chai)}
+.stat{display:grid;gap:2px;padding:14px;border-radius:14px;background:var(--panel)}
+.stat b{font:700 28px/1.1 Sora,sans-serif}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.list{display:grid;gap:10px}
+.legal{max-width:760px}.legal h2{margin-top:1.4em;font-size:22px}
+#demoBtn{position:fixed;right:14px;bottom:14px;z-index:20;box-shadow:0 6px 20px #0005}
+#demo{position:fixed;right:14px;bottom:70px;z-index:20;width:min(380px,calc(100vw - 28px));max-height:calc(100% - 100px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 12px 40px #0006;display:grid;gap:12px}
+#demo[hidden]{display:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:30;max-width:min(520px,calc(100vw - 28px));padding:12px 16px;border-radius:12px;font-weight:500;box-shadow:0 8px 30px #0005;display:none}
+.qrbox svg{width:100%;max-width:320px;height:auto;display:block;margin:auto;background:#fff;border-radius:12px}
+.printcard{background:#fff;color:#22150e;border-radius:22px;padding:28px;text-align:center;display:grid;gap:12px;max-width:460px;margin:auto;border:6px solid var(--chai)}
+.ruled td:first-child{font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.facts div{border-inline-end:0;border-bottom:1px solid var(--line)}}
+@media(max-width:700px){.hd{flex-wrap:wrap;gap:6px;padding-block:8px}nav{margin-left:0;width:100%}nav a.cta{order:-1}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none}*{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="proto"><span><b>Clickable prototype.</b> Data stays in this browser. OTP codes appear on screen instead of SMS.</span><span id="clockTop"></span></div>
+<header><div class="wrap hd">
+<a class="logo" href="#home"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 9h18l-2.4 18.5Q16 29 9.4 27.5Z" fill="#c98a4b" stroke="#3a2116" stroke-width="2"/><path d="M8 13h16" stroke="#f3dcc0" stroke-width="3"/><path d="M13 6c-1-2 1-3 0-5M19 6c-1-2 1-3 0-5" stroke="#12884a" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="brand">Chai Pass</span></a>
+<nav id="nav"></nav>
+</div></header>
+<main id="app"><div class="wrap band"><h1>Loading…</h1></div></main>
+<footer class="band"><div class="wrap fgrid">
+<div><b style="font:700 18px Sora,sans-serif" id="fbrand">Chai Pass</b><span>Unlimited standard chai for Rs 500 a month. One cup every 60 minutes.</span></div>
+<div><a href="#how-it-works">How it works</a><a href="#membership">Monthly subscription</a><a href="#referral">Referral</a><a href="#contact">Contact</a></div>
+<div><a href="#terms">Terms and conditions</a><a href="#privacy">Privacy policy</a><a href="#qr">Stall QR</a></div>
+<div><a href="#staff">Staff login</a><a href="#admin">Admin</a></div>
+</div></footer>
+<button class="btn dark" id="demoBtn" aria-expanded="false" aria-controls="demo">Demo tools</button>
+<section id="demo" hidden aria-label="Demo tools"></section>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+/* =====================================================================
+   Chai Pass prototype. Business rules mirror chai/docs/ARCHITECTURE.md.
+   Storage is the browser's localStorage, standing in for PostgreSQL.
+   ===================================================================== */
+const MIN=6e4,HOUR=36e5,DAY=864e5,IST=198e5;
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const $=(s,r=document)=>r.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mem={};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return mem[k]??null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return mem['s:'+k]??null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){mem['s:'+k]=v}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){delete mem['s:'+k]}}};
+const KEY='chai-pass-proto-v1';
+const rid=p=>p+Math.random().toString(36).slice(2,9)+(Date.now()%1e6).toString(36);
+let S,lastRev=-1,testing=false,nowFn=()=>Date.now()+(S?.clockOffset||0);
+const now=()=>nowFn();
+
+/* ---------- IST time helpers (IST is fixed UTC+05:30, no daylight saving) ---------- */
+const dayStart=t=>{const d=new Date(t+IST);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-IST};
+const dateKey=t=>new Date(t+IST).toISOString().slice(0,10);
+const keyStart=k=>Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10))-IST;
+const wdOf=t=>new Date(t+IST).getUTCDay();
+const toMin=s=>{const[h,m]=String(s).split(':').map(Number);return h*60+m};
+const minStr=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const fmtT=t=>{const d=new Date(t+IST);let h=d.getUTCHours();const m=d.getUTCMinutes(),ap=h<12?'AM':'PM';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ap}`};
+const fmtTs=t=>{const d=new Date(t+IST);let h=d.getUTCHours();const ap=h<12?'AM':'PM';h=h%12||12;return `${h}:${String(d.getUTCMinutes()).padStart(2,'0')}:${String(d.getUTCSeconds()).padStart(2,'0')} ${ap}`};
+const fmtD=t=>{const d=new Date(t+IST);return `${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`};
+const fmtDT=t=>t==null?'—':`${fmtD(t)}, ${fmtT(t)}`;
+const minLabel=m=>fmtT(keyStart('2026-01-01')+m*MIN);
+const whenLabel=t=>{if(t==null)return 'no opening scheduled';const n=now();if(dateKey(t)===dateKey(n))return 'today at '+fmtT(t);if(dateKey(t)===dateKey(n+DAY))return 'tomorrow at '+fmtT(t);return fmtD(t)+' at '+fmtT(t)};
+const dur=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}h ${String(m).padStart(2,'0')}m ${String(x).padStart(2,'0')}s`:`${m}m ${String(x).padStart(2,'0')}s`};
+const validThrough=exp=>fmtD(exp-1);
+const mask=m=>/^\d{10}$/.test(m)?`+91 ${m.slice(0,2)}•••••${m.slice(-3)}`:'—';
+
+/* =====================================================================
+   ELIGIBILITY: the single source of truth.
+   Next eligible = earliest moment that is (a) >= 60 min after the last
+   CONFIRMED redemption and (b) inside an open window. Windows are
+   half-open [open, close). The clock is injected through nowT.
+   ===================================================================== */
+function windowsOn(ds,sch,cl){if(cl.has(dateKey(ds))||sch.holidays.includes(wdOf(ds)))return [];return (sch.windows[wdOf(ds)]||[]).map(([a,b])=>[ds+a*MIN,ds+b*MIN]).sort((x,y)=>x[0]-y[0])}
+function isOpenAt(t,sch,cl){return windowsOn(dayStart(t),sch,cl).some(([a,b])=>t>=a&&t<b)}
+function nextOpenAtOrAfter(t,sch,cl){let ds=dayStart(t);for(let i=0;i<62;i++,ds+=DAY)for(const[a,b]of windowsOn(ds,sch,cl))if(t<b)return Math.max(a,t);return null}
+function computeNextEligible(lastConfirmedAt,schedule,closures,nowT){
+  const cl=closures instanceof Set?closures:new Set((closures||[]).map(c=>c.date??c));
+  const cand=lastConfirmedAt==null?nowT:lastConfirmedAt+schedule.cooldownMin*MIN;
+  const nextEligibleAt=nextOpenAtOrAfter(cand,schedule,cl);
+  const stallOpenNow=isOpenAt(nowT,schedule,cl);
+  const eligibleNow=nextEligibleAt!=null&&nextEligibleAt<=nowT&&stallOpenNow;
+  const availableAt=eligibleNow?nowT:nextOpenAtOrAfter(Math.max(cand,nowT),schedule,cl);
+  return {nextEligibleAt,availableAt,eligibleNow,stallOpenNow};
+}
+const sched=()=>({cooldownMin:S.settings.cooldownMin,windows:S.hours,holidays:S.holidays});
+const closureSet=()=>new Set(S.closures.map(c=>c.date));
+const lastConfirmed=uid=>{let m=null;for(const r of S.reds)if(r.userId===uid&&r.status==='CONFIRMED'&&(m==null||r.confirmedAt>m))m=r.confirmedAt;return m};
+const elig=uid=>computeNextEligible(lastConfirmed(uid),sched(),closureSet(),now());
+const openNow=()=>isOpenAt(now(),sched(),closureSet());
+const nextOpen=()=>nextOpenAtOrAfter(now(),sched(),closureSet());
+const closesAt=()=>{const t=now();const w=windowsOn(dayStart(t),sched(),closureSet()).find(([a,b])=>t>=a&&t<b);return w?w[1]:null};
+
+/* ---------- state ---------- */
+function fresh(){return {v:1,rev:0,clockOffset:0,seq:100,
+  settings:{stallName:'Chai Pass',price:500,durationDays:30,cooldownMin:60,claimTtlMin:3,reminderHours:6,referralDays:2,upiId:'',upiName:'',phone:'',address:'',email:'',siteUrl:'https://yourchaistall.in/?stall=main'},
+  stalls:[{id:'st_main',code:'main',name:'Main stall'}],
+  hours:Array.from({length:7},()=>[[600,900],[1020,1320]]),holidays:[],closures:[],
+  users:[],subs:[],payReqs:[],payments:[],reds:[],denials:[],referrals:[],rewards:[],otps:{},deviceSends:[],
+  sessions:{customer:{},staff:{},admin:{}},
+  staff:[],admins:[{id:'ad_1',username:'admin',name:'Owner',pw:'admin123'}],audit:[],deletions:[]}}
+function save(){if(testing)return;S.rev++;lastRev=S.rev;ls.set(KEY,JSON.stringify(S))}
+function load(){try{const x=JSON.parse(ls.get(KEY));if(x&&x.v===1){S=x;lastRev=S.rev;return}}catch(e){}S=fresh();seed();save()}
+const user=id=>S.users.find(u=>u.id===id);
+const staffBy=id=>S.staff.find(s=>s.id===id);
+const actorName=a=>a.role==='admin'?(S.admins.find(x=>x.id===a.id)?.name||a.id):a.role==='staff'?(staffBy(a.id)?.name||a.id):a.role==='system'?'system':(user(a.id)?.name||a.id);
+function audit(a,action,entity,entityId,oldV,newV,reason){S.audit.push(Object.freeze({id:rid('al_'),at:now(),actor:`${a.role}: ${actorName(a)}`,action,entity,entityId,old:oldV??null,new:newV??null,reason:reason||''}))}
+const fail=m=>{const e=new Error(m);e.user=true;throw e};
+function guard(a,...roles){if(!a||!roles.includes(a.role))fail('Not allowed for this account type.');if(a.role==='staff'){const s=staffBy(a.id);if(!s||s.disabled)fail('This staff account is disabled.')}}
+function sweep(){let ch=false;for(const r of S.reds)if(r.status==='PENDING'&&now()>=r.expiresAt){r.status='EXPIRED';r.endedAt=r.expiresAt;ch=true}return ch}
+
+function subInfo(uid){const t=now();const list=S.subs.filter(s=>s.userId===uid).sort((a,b)=>a.startsAt-b.startsAt);const active=list.find(s=>s.startsAt<=t&&t<s.expiresAt);const exp=list.length?Math.max(...list.map(s=>s.expiresAt)):null;const status=active?'active':list.some(s=>s.startsAt>t)?'scheduled':list.length?'expired':'none';return {status,active,expiresAt:exp,list}}
+const latestSub=uid=>S.subs.filter(s=>s.userId===uid).sort((a,b)=>b.expiresAt-a.expiresAt)[0];
+const statusChip=u=>{if(u.deleted)return '<span class="chip bad">Deleted</span>';if(u.suspended)return '<span class="chip bad">Suspended</span>';const i=subInfo(u.id);return i.status==='active'?`<span class="chip ok">Active · till ${esc(validThrough(i.expiresAt))}</span>`:i.status==='scheduled'?'<span class="chip warn">Starts soon</span>':i.status==='expired'?'<span class="chip bad">Expired</span>':'<span class="chip">Not activated</span>'};
+
+/* ---------- customer auth ---------- */
+function requestOtp(mobile){
+  if(!/^[6-9]\d{9}$/.test(mobile))fail('Enter a valid 10-digit Indian mobile number.');
+  const t=now(),o=S.otps[mobile]||{sends:[]};o.sends=(o.sends||[]).filter(x=>t-x<HOUR);
+  if(o.sends.length&&t-o.sends[o.sends.length-1]<60e3)fail(`Please wait ${Math.ceil((60e3-(t-o.sends[o.sends.length-1]))/1000)} s before asking for another code.`);
+  if(o.sends.length>=5)fail('Too many codes for this number. Try again in an hour.');
+  S.deviceSends=(S.deviceSends||[]).filter(x=>t-x<HOUR);if(S.deviceSends.length>=20)fail('Too many codes from this device. Try again later.');
+  const a=new Uint32Array(1);crypto.getRandomValues(a);const code=String(a[0]%1e6).padStart(6,'0');
+  S.otps[mobile]={code,expiresAt:t+5*MIN,attempts:0,sends:[...o.sends,t]};S.deviceSends.push(t);save();return code;
+}
+function verifyOtp(mobile,code){
+  const o=S.otps[mobile];if(!o||!o.code)fail('Request a code first.');
+  if(now()>o.expiresAt)fail('This code has expired. Request a new one.');
+  if(o.attempts>=5)fail('Too many wrong attempts. Request a new code.');
+  if(String(code).trim()!==o.code){o.attempts++;save();fail(`Wrong code. ${5-o.attempts} attempt(s) left.`)}
+  o.code=null;save();
+  const u=S.users.find(x=>x.mobile===mobile&&!x.deleted);
+  if(u){if(u.deleted)fail('This account was deleted.');return {user:loginCustomer(u)}}
+  return {newUser:true};
+}
+function genCode(name){const base=(String(name).toUpperCase().replace(/[^A-Z]/g,'')+'CHAI').slice(0,4);let c;do{c=base+String(1000+Math.floor(Math.random()*9000))}while(S.users.some(u=>u.referralCode===c));return c}
+function makeUser(name,mobile,refBy,regAt){const u={id:rid('u_'),membershipId:'CHAI-'+String(++S.seq).padStart(6,'0'),name,mobile,regAt:regAt??now(),referralCode:genCode(name),referredBy:refBy||null,suspended:false,suspendReason:'',bankedDays:0,reminderShownFor:null,reminderDismissedFor:null};S.users.push(u);return u}
+function register(mobile,name,refCode){
+  name=String(name).trim();if(name.length<2||name.length>60)fail('Enter your name (2 to 60 characters).');
+  if(S.users.some(u=>u.mobile===mobile))fail('This mobile number is already registered. Log in instead.');
+  let ref=null;refCode=String(refCode||'').trim().toUpperCase();
+  if(refCode){ref=S.users.find(u=>u.referralCode===refCode&&!u.deleted);if(!ref)fail('Referral code not found.');if(ref.mobile===mobile)fail('You cannot use your own referral code.')}
+  const u=makeUser(name,mobile,ref?.id);
+  if(ref)S.referrals.push({id:rid('rf_'),referrerId:ref.id,referredId:u.id,status:'pending',createdAt:now(),convertedAt:null});
+  return loginCustomer(u);
+}
+function loginCustomer(u){const token=rid('tk_');S.sessions.customer[u.id]=token;save();if(!testing)ss.set('cust',JSON.stringify({id:u.id,token}));return {id:u.id,token}}
+let kicked=false;
+function currentCustomer(){const s=JSON.parse(ss.get('cust')||'null');if(!s)return null;const u=user(s.id);if(!u||u.deleted||S.sessions.customer[s.id]!==s.token){ss.del('cust');kicked=!!u&&!u.deleted;return null}return u}
+function sessionOf(role){const s=JSON.parse(ss.get(role)||'null');if(!s)return null;if(S.sessions[role][s.id]!==s.token){ss.del(role);return null}if(role==='staff'&&staffBy(s.id)?.disabled){ss.del(role);return null}return {role,id:s.id}}
+function loginStaff(username,pw){const s=S.staff.find(x=>x.username===username.trim().toLowerCase());if(!s||s.pw!==pw)fail('Wrong username or password.');if(s.disabled)fail('This staff account is disabled.');const token=rid('tk_');S.sessions.staff[s.id]=token;save();ss.set('staff',JSON.stringify({id:s.id,token}))}
+function loginAdmin(username,pw){const s=S.admins.find(x=>x.username===username.trim().toLowerCase());if(!s||s.pw!==pw)fail('Wrong username or password.');const token=rid('tk_');S.sessions.admin[s.id]=token;save();ss.set('admin',JSON.stringify({id:s.id,token}))}
+
+/* ---------- claims ---------- */
+function createClaim(a,idem){
+  guard(a,'customer');sweep();
+  const dup=S.reds.find(r=>r.idem===idem);if(dup)return dup;
+  const u=user(a.id),deny=reason=>{S.denials.push({id:rid('dn_'),userId:u.id,at:now(),reason});save();fail(reason)};
+  if(u.suspended)deny('Account suspended');
+  const si=subInfo(u.id);if(si.status!=='active')deny(si.status==='none'?'No active membership yet':'Subscription expired');
+  if(S.reds.some(r=>r.userId===u.id&&r.status==='PENDING'))deny('Claim already pending');
+  const e=elig(u.id);
+  if(!e.stallOpenNow)deny('Stall currently closed');
+  if(!e.eligibleNow)deny('Next chai available '+whenLabel(e.availableAt));
+  const r={id:rid('rd_'),userId:u.id,stallId:'st_main',status:'PENDING',idem,createdAt:now(),expiresAt:now()+S.settings.claimTtlMin*MIN,source:'digital'};
+  S.reds.push(r);save();return r;
+}
+function cancelClaim(a,id){guard(a,'customer');sweep();const r=S.reds.find(x=>x.id===id&&x.userId===a.id);if(!r||r.status!=='PENDING')fail('This claim is no longer pending.');r.status='CANCELLED';r.endedAt=now();save()}
+function confirmClaim(a,id){
+  guard(a,'staff');sweep();
+  const r=S.reds.find(x=>x.id===id);if(!r)fail('Claim not found.');
+  if(r.status==='EXPIRED')fail('This claim expired before it was confirmed. Ask the customer to tap Claim again.');
+  if(r.status!=='PENDING')fail(`Already handled (${r.status.toLowerCase()}). No second cup recorded.`);
+  if(user(r.userId).suspended){r.status='REJECTED';r.rejectReason='Account suspended';r.staffId=a.id;r.endedAt=now();save();fail('Account suspended. The claim was rejected.')}
+  r.status='CONFIRMED';r.confirmedAt=now();r.staffId=a.id;save();return r;
+}
+function rejectClaim(a,id,reason){guard(a,'staff');sweep();const r=S.reds.find(x=>x.id===id);if(!r||r.status!=='PENDING')fail('This claim is no longer pending.');r.status='REJECTED';r.rejectReason=reason||'Rejected by staff';r.staffId=a.id;r.endedAt=now();save()}
+
+/* ---------- payments and subscriptions ---------- */
+function submitPayment(a,amount,ref,note){
+  guard(a,'customer');amount=Number(amount);ref=String(ref).trim().toUpperCase().replace(/\s/g,'');
+  if(!(amount>0&&amount<=100000))fail('Enter the amount you paid.');
+  if(!/^[A-Z0-9]{6,30}$/.test(ref))fail('Enter the UTR or payment reference (6 to 30 letters or digits).');
+  if(S.payments.some(p=>p.ref===ref)||S.payReqs.some(r=>r.ref===ref&&r.status!=='rejected'))fail('This payment reference has already been used.');
+  if(S.payReqs.some(r=>r.userId===a.id&&r.status==='pending'))fail('You already have a payment under review.');
+  const r={id:rid('pr_'),userId:a.id,amount,ref,note:String(note||'').slice(0,200),status:'pending',createdAt:now()};S.payReqs.push(r);save();return r;
+}
+function extendLatest(uid,days){const s=latestSub(uid);s.expiresAt+=days*DAY;return s}
+function activateSub(a,u,pay,startKey){
+  const info=subInfo(u.id),start=keyStart(startKey),base=info.expiresAt&&info.expiresAt>start?info.expiresAt:start;
+  const days=S.settings.durationDays,extra=u.bankedDays||0;
+  const sub={id:rid('sb_'),userId:u.id,paymentId:pay?.id||null,price:S.settings.price,durationDays:days,startsAt:base,expiresAt:base+(days+extra)*DAY,kind:info.list.length?'renewal':'new',createdAt:now(),bonusDays:extra};
+  S.subs.push(sub);
+  audit(a,'subscription.activate','subscription',sub.id,info.expiresAt?{previousExpiry:fmtDT(info.expiresAt)}:null,{customer:u.membershipId,kind:sub.kind,starts:fmtD(sub.startsAt),validThrough:validThrough(sub.expiresAt),price:sub.price,durationDays:days},pay?'Payment '+pay.ref:'');
+  if(extra){audit(a,'bonus.banked_applied','user',u.id,{bankedDays:extra},{bankedDays:0},'Banked bonus days added to new subscription');u.bankedDays=0}
+  return sub;
+}
+function approvePayment(a,reqId,startKey){
+  guard(a,'admin');
+  const req=S.payReqs.find(r=>r.id===reqId);if(!req||req.status!=='pending')fail('This request is no longer pending.');
+  if(req.amount!==S.settings.price)fail(`Amount is Rs ${req.amount}, not Rs ${S.settings.price}. Reject it, or ask the customer to pay the difference.`);
+  if(S.payments.some(p=>p.ref===req.ref))fail('This payment reference has already activated a subscription.');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(startKey||''))fail('Choose an activation date.');
+  const u=user(req.userId),first=!S.payments.some(p=>p.userId===u.id);
+  const pay={id:rid('py_'),provider:'manual',ref:req.ref,amount:req.amount,status:'captured',refunded:0,userId:u.id,requestId:req.id,createdAt:now(),approvedBy:a.id};
+  S.payments.push(pay);req.status='approved';req.reviewedAt=now();req.reviewedBy=a.id;
+  audit(a,'payment.approve','payment_request',req.id,{status:'pending'},{status:'approved',reference:pay.ref,amount:pay.amount});
+  const sub=activateSub(a,u,pay,startKey);
+  if(first)referralReward(a,u,pay,sub);
+  save();return sub;
+}
+function rejectPayment(a,reqId,reason){guard(a,'admin');reason=String(reason||'').trim();if(!reason)fail('Give a reason for rejecting.');const req=S.payReqs.find(r=>r.id===reqId);if(!req||req.status!=='pending')fail('This request is no longer pending.');req.status='rejected';req.reason=reason;req.reviewedAt=now();req.reviewedBy=a.id;audit(a,'payment.reject','payment_request',req.id,{status:'pending'},{status:'rejected',reference:req.ref},reason);save()}
+function referralReward(a,u,pay,sub){
+  const ref=S.referrals.find(r=>r.referredId===u.id&&r.status==='pending');if(!ref)return;
+  const days=S.settings.referralDays;
+  for(const uid of [u.id,ref.referrerId]){
+    if(S.rewards.some(w=>w.triggerPaymentId===pay.id&&w.userId===uid))continue;
+    let applied;
+    if(uid===u.id){sub.expiresAt+=days*DAY;applied='added to new subscription'}
+    else{const st=subInfo(uid).status;if(st==='active'||st==='scheduled'){extendLatest(uid,days);applied='added to current expiry'}else{user(uid).bankedDays=(user(uid).bankedDays||0)+days;applied='banked for next activation'}}
+    S.rewards.push({id:rid('rw_'),referralId:ref.id,userId:uid,days,triggerPaymentId:pay.id,applied,at:now()});
+    audit(a,'referral.reward','user',uid,null,{days,applied,trigger:pay.ref});
+  }
+  ref.status='successful';ref.convertedAt=now();
+}
+function recordRefund(a,payId,amount,reason,endNow){
+  guard(a,'admin');const p=S.payments.find(x=>x.id===payId);if(!p)fail('Payment not found.');amount=Number(amount);reason=String(reason||'').trim();
+  if(!reason)fail('Give a reason for the refund.');if(!(amount>0&&amount<=p.amount-p.refunded))fail(`Refund must be between Rs 1 and Rs ${p.amount-p.refunded}.`);
+  const old={status:p.status,refunded:p.refunded};p.refunded+=amount;p.status=p.refunded>=p.amount?'refunded':'partially_refunded';
+  audit(a,'payment.refund','payment',p.id,old,{status:p.status,refunded:p.refunded},reason);
+  if(endNow){const s=S.subs.find(x=>x.paymentId===p.id);if(s&&s.expiresAt>now()){const o=s.expiresAt;s.expiresAt=Math.max(s.startsAt,now());audit(a,'subscription.end','subscription',s.id,{validThrough:validThrough(o)},{endedAt:fmtDT(s.expiresAt)},reason)}}
+  save();
+}
+function addBonus(a,uid,days,reason){guard(a,'admin');days=Math.floor(Number(days));reason=String(reason||'').trim();if(!(days>=1&&days<=365))fail('Bonus days must be 1 to 365.');if(!reason)fail('Give a reason.');const u=user(uid),st=subInfo(uid).status;
+  if(st==='active'||st==='scheduled'){const s=latestSub(uid),o=s.expiresAt;s.expiresAt+=days*DAY;audit(a,'subscription.bonus_days','subscription',s.id,{validThrough:validThrough(o)},{validThrough:validThrough(s.expiresAt),days},reason)}
+  else{const o=u.bankedDays||0;u.bankedDays=o+days;audit(a,'user.bonus_banked','user',uid,{bankedDays:o},{bankedDays:u.bankedDays},reason)}save()}
+function setExpiry(a,uid,key,reason){guard(a,'admin');reason=String(reason||'').trim();if(!reason)fail('Give a reason.');if(!/^\d{4}-\d{2}-\d{2}$/.test(key||''))fail('Choose a date.');const s=latestSub(uid);if(!s)fail('This customer has no subscription yet.');const n=keyStart(key)+DAY;if(n<=s.startsAt)fail('Expiry must be after the start date.');const o=s.expiresAt;s.expiresAt=n;audit(a,'subscription.set_expiry','subscription',s.id,{validThrough:validThrough(o)},{validThrough:validThrough(n)},reason);save()}
+function setSuspended(a,uid,on,reason){guard(a,'admin');reason=String(reason||'').trim();if(!reason)fail('Give a reason.');const u=user(uid);const o=u.suspended;u.suspended=on;u.suspendReason=on?reason:'';if(on)delete S.sessions.customer[uid];audit(a,on?'user.suspend':'user.unsuspend','user',uid,{suspended:o},{suspended:on},reason);save()}
+function adminAddCustomer(a,name,mobile){guard(a,'admin');name=String(name).trim();mobile=String(mobile).trim();if(!/^[6-9]\d{9}$/.test(mobile))fail('Enter a valid 10-digit mobile number.');if(name.length<2)fail('Enter a name.');if(S.users.some(u=>u.mobile===mobile))fail('This mobile number is already registered.');const u=makeUser(name,mobile,null);audit(a,'user.create','user',u.id,null,{name,mobile:mask(mobile),membershipId:u.membershipId});save();return u}
+function manualRedemption(a,memberId,when,staffName,reason){guard(a,'admin');const u=S.users.find(x=>x.membershipId===String(memberId).trim().toUpperCase());if(!u)fail('No customer with that membership ID.');reason=String(reason||'').trim();staffName=String(staffName||'').trim();if(!reason||!staffName)fail('Staff name and reason are required.');const m=/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(when||'');if(!m)fail('Enter the date and time from the paper log.');const t=keyStart(m[1])+toMin(m[2])*MIN;if(t>now())fail('That time is in the future.');
+  const r={id:rid('rd_'),userId:u.id,stallId:'st_main',status:'CONFIRMED',idem:rid('man_'),createdAt:t,confirmedAt:t,source:'manual_paper',paperStaff:staffName,manualReason:reason,enteredBy:a.id,enteredAt:now()};S.reds.push(r);audit(a,'redemption.manual_entry','redemption',r.id,null,{customer:u.membershipId,time:fmtDT(t),staff:staffName},reason);save()}
+function createStaff(a,username,name,pw){guard(a,'admin');username=String(username).trim().toLowerCase();if(!/^[a-z0-9._-]{3,20}$/.test(username))fail('Username: 3 to 20 letters, digits, dot, dash or underscore.');if(S.staff.some(s=>s.username===username))fail('That username is taken.');if(String(name).trim().length<2)fail('Enter the staff member’s name.');if(String(pw).length<8)fail('Password must be at least 8 characters.');const s={id:rid('sf_'),username,name:String(name).trim(),pw,disabled:false,createdAt:now()};S.staff.push(s);audit(a,'staff.create','staff_user',s.id,null,{username,name:s.name});save()}
+function toggleStaff(a,id){guard(a,'admin');const s=staffBy(id);s.disabled=!s.disabled;if(s.disabled)delete S.sessions.staff[id];audit(a,s.disabled?'staff.disable':'staff.enable','staff_user',id,{disabled:!s.disabled},{disabled:s.disabled});save()}
+function resetStaff(a,id){guard(a,'admin');const s=staffBy(id);const pw='tmp-'+Math.random().toString(36).slice(2,8);s.pw=pw;delete S.sessions.staff[id];audit(a,'staff.reset_password','staff_user',id,null,{passwordReset:true});save();return pw}
+function saveHours(a,hours,holidays){guard(a,'admin');for(const d of hours){for(const[x,y]of d)if(!(x>=0&&y<=1440&&x<y))fail('Each window must close after it opens.');const s=[...d].sort((p,q)=>p[0]-q[0]);for(let i=1;i<s.length;i++)if(s[i][0]<s[i-1][1])fail('Windows on the same day must not overlap.')}const o={hours:S.hours,holidays:S.holidays};S.hours=hours;S.holidays=holidays;audit(a,'schedule.update','operating_hours','st_main',o,{hours,holidays});save()}
+function addClosure(a,date,reason){guard(a,'admin');if(!/^\d{4}-\d{2}-\d{2}$/.test(date||''))fail('Choose a date.');if(S.closures.some(c=>c.date===date))fail('That day is already closed.');reason=String(reason||'').trim()||'Closed';S.closures.push({date,reason});S.closures.sort((x,y)=>x.date<y.date?-1:1);audit(a,'closure.add','closures',date,null,{date,reason});save()}
+function removeClosure(a,date){guard(a,'admin');const c=S.closures.find(x=>x.date===date);S.closures=S.closures.filter(x=>x.date!==date);audit(a,'closure.remove','closures',date,c,null);save()}
+function saveSettings(a,v){guard(a,'admin');const ttl=Math.floor(Number(v.claimTtlMin)),rh=Math.floor(Number(v.reminderHours));if(!(ttl>=1&&ttl<=10))fail('Claim expiry must be 1 to 10 minutes.');if(!(rh>=1&&rh<=12))fail('Reminder hours must be 1 to 12.');const keys=['stallName','upiId','upiName','phone','address','email','siteUrl'];const o={},n={};for(const k of keys){const x=String(v[k]??'').trim().slice(0,160);if(x!==S.settings[k]){o[k]=S.settings[k];n[k]=x;S.settings[k]=x}}if(ttl!==S.settings.claimTtlMin){o.claimTtlMin=S.settings.claimTtlMin;n.claimTtlMin=ttl;S.settings.claimTtlMin=ttl}if(rh!==S.settings.reminderHours){o.reminderHours=S.settings.reminderHours;n.reminderHours=rh;S.settings.reminderHours=rh}if(Object.keys(n).length)audit(a,'settings.update','business_settings','st_main',o,n);save()}
+function requestDeletion(a){guard(a,'customer');if(S.deletions.some(d=>d.userId===a.id&&d.status==='pending'))fail('Your deletion request is already with us.');S.deletions.push({id:rid('dl_'),userId:a.id,at:now(),status:'pending'});save()}
+function anonymise(a,uid,reason){guard(a,'admin');reason=String(reason||'').trim()||'Customer deletion request';const u=user(uid);const o={name:u.name,mobile:mask(u.mobile)};u.name='Deleted customer';u.mobile='deleted:'+u.id;u.deleted=true;u.suspended=true;delete S.sessions.customer[uid];for(const d of S.deletions)if(d.userId===uid)d.status='done';audit(a,'user.anonymise','user',uid,o,{name:u.name},reason);save()}
+function dismissReminder(a,marker){guard(a,'customer');user(a.id).reminderDismissedFor=marker;save()}
+
+/* ---------- six-hour reminder (computed on load, no scheduler) ---------- */
+function reminderMarker(u){
+  const si=subInfo(u.id);if(si.status!=='active'||u.suspended)return null;
+  if(S.reds.some(r=>r.userId===u.id&&r.status==='PENDING'))return null;
+  const e=elig(u.id);if(!e.eligibleNow||!e.stallOpenNow)return null;
+  const last=lastConfirmed(u.id);
+  const E=last==null?nextOpenAtOrAfter(si.active.startsAt,sched(),closureSet()):e.nextEligibleAt;
+  if(E==null||now()<E+S.settings.reminderHours*HOUR)return null;
+  return E;
+}
+
+/* ---------- stats ---------- */
+function stats(from,to){const inR=t=>t>=from&&t<to;const t=now();
+  const conf=S.reds.filter(r=>r.status==='CONFIRMED'&&inR(r.confirmedAt));
+  const st=S.users.filter(u=>!u.deleted).map(u=>subInfo(u.id).status);
+  return {newCustomers:S.users.filter(u=>inR(u.regAt)).length,active:st.filter(x=>x==='active').length,expired:st.filter(x=>x==='expired').length,
+    activations:S.subs.filter(s=>s.kind==='new'&&inR(s.createdAt)).length,renewals:S.subs.filter(s=>s.kind==='renewal'&&inR(s.createdAt)).length,
+    revenue:S.payments.filter(p=>inR(p.createdAt)).reduce((a,p)=>a+p.amount-p.refunded,0),redemptions:conf.length,manual:conf.filter(r=>r.source==='manual_paper').length,
+    referrals:S.referrals.filter(r=>r.status==='successful'&&inR(r.convertedAt)).length}}
+const monthStart=t=>{const k=dateKey(t);return keyStart(k.slice(0,8)+'01')};
+
+/* ---------- sample data ---------- */
+function seed(){
+  const t=now(),sys={role:'system',id:'seed'},today=dateKey(t);
+  Object.assign(S.settings,{upiId:'chaipass@upi',upiName:'Chai Pass Stall',phone:'+91 98555 01234',address:'Stall 4, Market Road',email:'hello@yourchaistall.in'});
+  S.staff.push({id:'sf_ravi',username:'ravi',name:'Ravi',pw:'staff123',disabled:false,createdAt:t-20*DAY},{id:'sf_anita',username:'anita',name:'Anita',pw:'staff123',disabled:false,createdAt:t-20*DAY});
+  const mk=(name,mob,startDaysAgo,ref)=>{const u=makeUser(name,mob,null,t-(startDaysAgo+1)*DAY);if(startDaysAgo!=null){const p={id:rid('py_'),provider:'manual',ref:'4'+mob.slice(-6)+'1'+String(startDaysAgo).padStart(4,'0'),amount:500,status:'captured',refunded:0,userId:u.id,createdAt:t-startDaysAgo*DAY,approvedBy:'ad_1'};S.payments.push(p);S.subs.push({id:rid('sb_'),userId:u.id,paymentId:p.id,price:500,durationDays:30,startsAt:keyStart(dateKey(t-startDaysAgo*DAY)),expiresAt:keyStart(dateKey(t-startDaysAgo*DAY))+30*DAY,kind:'new',createdAt:t-startDaysAgo*DAY,bonusDays:0})}return u};
+  const aarav=mk('Aarav Sharma','9855501001',10),priya=mk('Priya Nair','9855501002',4),rohan=mk('Rohan Mehta','9855501003',33),kabir=mk('Kabir Singh','9855501005',2);
+  const meera=makeUser('Meera Iyer','9855501004',aarav.id,t-HOUR);S.referrals.push({id:rid('rf_'),referrerId:aarav.id,referredId:meera.id,status:'pending',createdAt:t-HOUR,convertedAt:null});
+  S.payReqs.push({id:rid('pr_'),userId:meera.id,amount:500,ref:'634512345678',note:'Paid by GPay',status:'pending',createdAt:t-40*MIN});
+  const conf=(u,at,sid)=>S.reds.push({id:rid('rd_'),userId:u.id,stallId:'st_main',status:'CONFIRMED',idem:rid('k_'),createdAt:at-MIN,confirmedAt:at,staffId:sid,source:'digital'});
+  for(let d=1;d<9;d++){conf(aarav,keyStart(dateKey(t-d*DAY))+(11*60+5)*MIN,'sf_ravi');conf(aarav,keyStart(dateKey(t-d*DAY))+(18*60+20)*MIN,'sf_anita')}
+  conf(priya,keyStart(dateKey(t-DAY))+(12*60+40)*MIN,'sf_ravi');conf(kabir,keyStart(dateKey(t-DAY))+(19*60)*MIN,'sf_anita');conf(rohan,keyStart(dateKey(t-6*DAY))+(10*60+30)*MIN,'sf_ravi');
+  if(openNow()){conf(aarav,t-35*MIN,'sf_ravi');S.reds.push({id:rid('rd_'),userId:kabir.id,stallId:'st_main',status:'PENDING',idem:rid('k_'),createdAt:t-40e3,expiresAt:t-40e3+S.settings.claimTtlMin*MIN,source:'digital'})}
+  S.reds.push({id:rid('rd_'),userId:priya.id,stallId:'st_main',status:'REJECTED',idem:rid('k_'),createdAt:keyStart(dateKey(t-2*DAY))+14*HOUR,rejectReason:'Customer not at the stall',staffId:'sf_ravi',source:'digital'});
+  audit(sys,'sample.load','system','-',null,{customers:5,staff:2},'Sample data for the prototype');
+  void today;
+}
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+const app=$('#app');let view='home',live={},adminTab='overview',adminSel=null,adminQ='',claimFilter='all',rejectOpen=null,lookQ='',pendingReg=null,devOtp=null,shownReminder=null,soundOn=false,seenPending=new Set(),exportText='',testResults=null,dirtyAdmin=false;
+const toastEl=$('#toast');let tt;
+function toast(msg,bad){toastEl.textContent=msg;toastEl.className=bad?'bad':'ok';toastEl.style.display='block';clearTimeout(tt);tt=setTimeout(()=>toastEl.style.display='none',4200)}
+const cd=(t,lbl='')=>`<span class="cd" data-to="${t}">${esc(lbl)}${dur(t-now())}</span>`;
+const up=t=>`<span class="up" data-from="${t}">${dur(now()-t)}</span>`;
+const customerActor=()=>{const u=currentCustomer();return u?{role:'customer',id:u.id}:null};
+
+function navHtml(){const u=currentCustomer();const items=[['home','Home'],['how-it-works','How it works'],['membership','Membership'],['referral','Referral'],['contact','Contact']];
+  return items.map(([h,l])=>`<a href="#${h}"${view===h?' aria-current="page"':''}>${l}</a>`).join('')+(u?`<a class="cta" href="#dashboard">My pass</a>`:`<a class="cta" href="#login">Log in</a>`)}
+function hoursRows(){return WDL.map((d,i)=>{const w=S.holidays.includes(i)?[]:S.hours[i];return `<tr><td>${d}</td><td>${w.length?w.map(([a,b])=>`${minLabel(a)} – ${minLabel(b)}`).join(', '):'<span class="chip">Weekly holiday</span>'}</td></tr>`}).join('')}
+function openLine(){if(openNow())return `<span class="chip ok">Open now</span> Closes at ${fmtT(closesAt())}`;const n=nextOpen();return `<span class="chip bad">Closed now</span> Opens ${esc(whenLabel(n))}`}
+
+const HERO=`<svg viewBox="0 0 520 460" role="img" aria-label="A glass of cutting chai with steam beside a Chai Pass membership card"><defs><linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dba063"/><stop offset="1" stop-color="#94542a"/></linearGradient><linearGradient id="gG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient><linearGradient id="gW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5432"/><stop offset="1" stop-color="#4f2b17"/></linearGradient><linearGradient id="gC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#18a05a"/><stop offset="1" stop-color="#0c6d3b"/></linearGradient></defs>
+<circle cx="250" cy="215" r="200" fill="#4a2a1b"/><circle cx="250" cy="215" r="146" fill="#563220"/>
+<path d="M0 362H520V460H0Z" fill="url(#gW)"/><rect y="354" width="520" height="12" fill="#a8693f"/>
+<ellipse cx="398" cy="366" rx="96" ry="9" fill="#000" opacity=".25"/>
+<g transform="rotate(-9 395 290)"><rect x="300" y="222" width="196" height="126" rx="16" fill="url(#gC)"/><rect x="300" y="222" width="196" height="126" rx="16" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/><text x="318" y="256" fill="#fff" font-family="Sora,sans-serif" font-weight="700" font-size="20">Chai Pass</text><text x="318" y="280" fill="#d9f5e5" font-family="Inter,sans-serif" font-size="14">Rs 500 · 30 days</text><text x="318" y="330" fill="#fff" font-family="Inter,sans-serif" font-weight="600" font-size="13">CHAI-000123</text><g fill="#fff"><rect x="438" y="290" width="12" height="12"/><rect x="456" y="290" width="12" height="12"/><rect x="438" y="308" width="12" height="12"/><rect x="462" y="314" width="6" height="6"/><rect x="450" y="302" width="6" height="6"/><rect x="470" y="296" width="6" height="12"/><rect x="444" y="326" width="24" height="6"/></g></g>
+<ellipse cx="200" cy="364" rx="92" ry="10" fill="#000" opacity=".28"/>
+<path d="M121 186H279L262 350Q200 359 138 350Z" fill="url(#gT)"/><ellipse cx="200" cy="186" rx="79" ry="9" fill="#efcc9f"/><ellipse cx="185" cy="185" rx="30" ry="3" fill="#fff" opacity=".35"/>
+<path d="M112 148H288L264 352Q200 363 136 352Z" fill="url(#gG)" stroke="#f6e3cf" stroke-opacity=".75" stroke-width="3"/>
+<path d="M140 152L152 352M168 152L174 356M200 152V358M232 152L226 356M260 152L248 352" stroke="#fff" stroke-opacity=".16" stroke-width="5"/>
+<path d="M118 154L141 348" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="200" cy="148" rx="88" ry="8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
+<g fill="none" stroke="#fbe9d6" stroke-linecap="round" stroke-width="7" opacity=".55"><path d="M168 128C148 98 190 84 168 48"/><path d="M204 122C184 88 228 72 206 26"/><path d="M240 128C222 102 258 90 238 58"/></g>
+<path d="M30 352q34-34 68 0q-34 20-68 0z" fill="#2f8f4e"/><path d="M33 352h62" stroke="#1d5e32" stroke-width="2"/><path d="M70 356q28-26 54-2q-28 14-54 2z" fill="#3aa45c"/>
+<ellipse cx="455" cy="392" rx="11" ry="6" fill="#b8c98a"/><ellipse cx="476" cy="398" rx="10" ry="5.5" fill="#a5b877"/></svg>`;
+
+/* ---------- public pages ---------- */
+const V={};
+V.home=()=>`<section class="hero band"><div class="wrap heroin"><div>
+<p style="color:#e2c4a6;font-weight:600">${esc(S.settings.stallName)} · monthly chai membership</p>
+<h1>Your Daily Chai. One Monthly Pass.</h1>
+<p class="lead">Enjoy unlimited chai for just Rs 500/month. One cup every hour. No daily limits.</p>
+<div class="row" style="margin-top:22px"><a class="btn" href="#membership">Get Your Chai Membership</a><a class="btn alt" href="#how-it-works">How It Works</a></div>
+<p style="margin-top:20px" id="L-open">${openLine()}</p></div><div class="art">${HERO}</div></div></section>
+<section class="wrap"><div class="facts"><div><b>Rs 500</b>monthly, for 30 days</div><div><b>Unlimited</b>standard chai while your pass is active</div><div><b>60 min</b>between cups, with no daily cup limit</div><div><b>Digital</b>membership on your phone, no card to carry</div></div></section>
+<section class="band"><div class="wrap"><h2>From QR scan to chai in under a minute</h2><ol class="steps" style="margin-top:18px">
+<li><b>Scan the stall QR</b><br>It opens this website.</li><li><b>Log in with OTP</b><br>Just your mobile number.</li><li><b>Tap Claim chai</b><br>On your dashboard, when eligible.</li><li><b>Staff confirm</b><br>They hand over your cup and tap Confirm.</li><li><b>Next cup in 60 min</b><br>Your countdown starts at the handover.</li></ol></div></section>
+<section class="band panel"><div class="wrap two"><div><h2>Stall hours</h2><p class="mute">All times IST. Claims are accepted only while the stall is open.</p><p id="L-open2">${openLine()}</p></div><div class="card scroll"><table class="ruled"><tbody>${hoursRows()}</tbody></table></div></div></section>
+<section class="band ctaband"><div class="wrap row" style="justify-content:space-between"><h2 style="margin:0">Rs 500. 30 days. As much chai as your day needs.</h2><a class="btn dark" href="#membership">Get Your Chai Membership</a></div></section>`;
+V['how-it-works']=()=>`<section class="band"><div class="wrap"><h1>How it works</h1><p class="lead" style="color:var(--mute)">One permanent QR at the stall opens the site. Your cup is recorded only when staff confirm the handover.</p>
+<ol class="steps" style="margin-top:24px"><li><b>Register</b><br>Log in with your mobile number and OTP. One account per person.</li><li><b>Pay Rs 500 by UPI</b><br>Send the payment, then submit the UTR in the app.</li><li><b>We activate</b><br>The owner checks the payment and starts your 30 days.</li><li><b>Claim at the stall</b><br>Scan the QR, tap Claim chai and show the screen.</li><li><b>Staff confirm</b><br>Staff see your name and confirm. A claim not confirmed within ${S.settings.claimTtlMin} minutes expires, and no cooldown starts.</li><li><b>Next cup</b><br>Your dashboard counts down to your next eligible time.</li></ol></div></section>
+<section class="band panel"><div class="wrap two"><div><h2>The rules</h2><ul><li>Unlimited standard chai while your membership is active.</li><li>One cup every 60 minutes. No daily cup limit, no tiers.</li><li>The 60 minutes run from the moment staff confirm your cup. If 60 minutes ends while the stall is closed, your next cup is available when it reopens.</li><li>One membership per person. It cannot be shared or transferred, and only one phone can be logged in at a time.</li><li>Membership days keep running on holidays and closed days.</li></ul></div><div class="card scroll"><h3>Stall hours (IST)</h3><table class="ruled"><tbody>${hoursRows()}</tbody></table></div></div></section>`;
+function payForm(u){if(!u)return `<div class="card"><h3>Already paid?</h3><p>Log in first, then submit your payment reference here.</p><a class="btn" href="#login">Log in with mobile OTP</a></div>`;
+  const reqs=S.payReqs.filter(r=>r.userId===u.id).sort((a,b)=>b.createdAt-a.createdAt);
+  return `<div class="card"><h3>Submit your payment</h3><form data-form="pay"><label>Amount paid (Rs)<input id="payAmt" type="number" inputmode="numeric" value="${S.settings.price}" min="1" required></label><label>UTR / payment reference<input id="payRef" autocomplete="off" placeholder="12-digit UPI reference" required></label><label>Note (optional)<input id="payNote" maxlength="200"></label><button class="btn">Submit for verification</button></form>
+${reqs.length?`<h3 style="margin-top:20px">Your payments</h3><div class="list">${reqs.map(r=>`<div class="row" style="justify-content:space-between"><span>Rs ${r.amount} · ${esc(r.ref)}<br><small>${fmtDT(r.createdAt)}</small></span>${r.status==='pending'?'<span class="chip warn">Under review</span>':r.status==='approved'?'<span class="chip ok">Approved</span>':`<span class="chip bad">Rejected: ${esc(r.reason)}</span>`}</div>`).join('')}</div>`:''}</div>`}
+V.membership=()=>{const u=currentCustomer(),s=S.settings;return `<section class="hero band"><div class="wrap two"><div><h1>Monthly subscription</h1><p class="lead">Rs 500 for 30 days of unlimited standard chai. One cup every 60 minutes.</p></div>
+<div class="pass"><div class="nm">Rs 500 <small style="color:#d6bca4;font-size:16px">/ 30 days</small></div><ul style="margin:0;padding-left:20px"><li>Unlimited standard chai</li><li>One cup every 60 minutes, no daily limit</li><li>Live countdown to your next cup</li><li>Early renewal adds 30 days, so no days are lost</li></ul></div></div></section>
+<section class="band"><div class="wrap two"><div class="card"><h2>How to pay</h2><ol style="padding-left:20px;display:grid;gap:8px"><li>Pay <b>Rs ${s.price}</b> by UPI to <b>${esc(s.upiId||'UPI ID not set yet')}</b>${s.upiName?` (${esc(s.upiName)})`:''}.</li><li>Copy the 12-digit UTR from your UPI app.</li><li>Submit it here. The owner verifies it against the bank statement and activates your pass, usually the same day.</li></ol>
+${s.upiId?`<div class="row"><code style="font-size:18px">${esc(s.upiId)}</code><button class="btn sm alt" data-act="copy" data-v="${esc(s.upiId)}">Copy UPI ID</button></div>`:''}
+<p class="mute" style="margin-top:12px">Questions? Call ${esc(s.phone||'the stall')} or ask at the counter. Payments are not taken inside this website in Version 1.</p><small>Sample UPI details: replace them in Admin, Settings.</small></div>${payForm(u)}</div></section>`};
+V.contact=()=>{const s=S.settings;return `<section class="band"><div class="wrap two"><div><h1>Contact</h1><p class="lead" style="color:var(--mute)">Visit, call or write to us about your membership.</p>
+<table class="ruled"><tbody><tr><td>Stall</td><td>${esc(s.address||'—')}</td></tr><tr><td>Phone</td><td>${esc(s.phone||'—')}</td></tr><tr><td>Email</td><td>${esc(s.email||'—')}</td></tr><tr><td>UPI</td><td>${esc(s.upiId||'—')}</td></tr></tbody></table><small>Sample contact details: replace them in Admin, Settings.</small></div>
+<div class="card scroll"><h3>Hours (IST)</h3><p id="L-open3">${openLine()}</p><table class="ruled"><tbody>${hoursRows()}</tbody></table>${S.closures.filter(c=>keyStart(c.date)+DAY>now()).length?`<h3 style="margin-top:16px">Upcoming closures</h3>${S.closures.filter(c=>keyStart(c.date)+DAY>now()).map(c=>`<p>${fmtD(keyStart(c.date))}: ${esc(c.reason)}</p>`).join('')}`:''}</div></div></section>`};
+V.terms=()=>`<section class="band"><div class="wrap legal"><h1>Terms and conditions</h1><p class="mute">Draft for the owner to review with a lawyer before launch.</p>
+<h2>The membership</h2><p>The membership costs Rs ${S.settings.price} and lasts ${S.settings.durationDays} days, counted from the activation date (the activation date is day 1). It entitles one person to unlimited standard chai at the stall while active, at most one cup every 60 minutes. There is no daily cup limit and there are no premium tiers.</p>
+<h2>Claiming chai</h2><p>A cup is recorded only when stall staff confirm the handover. Claims can be made only during opening hours (${S.hours[1].map(([a,b])=>minLabel(a)+' to '+minLabel(b)).join(' and ')} IST, unless announced otherwise). A claim not confirmed within ${S.settings.claimTtlMin} minutes expires. The 60 minutes run from the confirmed handover.</p>
+<h2>Personal and non-transferable</h2><p>One membership per individual. It cannot be shared, sold or transferred. Only one device may be logged in at a time. Staff may check that the person collecting matches the name on the account, and may refuse a claim if it does not.</p>
+<h2>Closures</h2><p>Membership days continue on weekly holidays and special closing days. The owner may, at their discretion, add bonus days.</p>
+<h2>Payments, renewals and refunds</h2><p>Payment is made by UPI outside the website and verified manually. Renewal is manual; renewing early adds ${S.settings.durationDays} days to the current expiry. Refunds are at the owner’s discretion and are handled directly by the owner.</p>
+<h2>Referrals</h2><p>A referral code can only be applied when registering. When the new member’s first Rs ${S.settings.price} payment is verified, both members receive ${S.settings.referralDays} extra days. Self-referrals do not qualify.</p>
+<h2>Suspension</h2><p>Accounts that break these terms, for example by sharing, may be suspended.</p></div></section>`;
+V.privacy=()=>`<section class="band"><div class="wrap legal"><h1>Privacy policy</h1><p class="mute">Written to follow India’s Digital Personal Data Protection Act, 2023. Draft for the owner to review before launch.</p>
+<h2>What we collect</h2><p>Only your name and mobile number. We also keep records of your membership, payments (amount and UPI reference) and chai redemptions, because the service cannot work without them.</p>
+<h2>Why</h2><p>To verify your identity by OTP, run your membership, let staff confirm your cups, and keep accounting records.</p>
+<h2>Sharing</h2><p>Your mobile number is shared with our SMS provider only to send login codes. We do not sell or share your data for marketing.</p>
+<h2>Security</h2><p>Login codes are stored only in hashed form and expire after 5 minutes. Staff see your name and a masked phone number only.</p>
+<h2>Retention</h2><p>We keep your data while your account is active. Payment and audit records are kept as long as the law requires.</p>
+<h2>Your rights</h2><p>You can ask to see, correct or delete your data. Use “Request account deletion” on your dashboard, or contact ${esc(S.settings.email||'the stall')}. On deletion we remove your name and number; payment and audit entries stay, anonymised, for legal and accounting reasons. We aim to complete requests within 30 days.</p>
+<h2>Grievances</h2><p>Write to ${esc(S.settings.email||'the stall')} or call ${esc(S.settings.phone||'the stall')}. If you are not satisfied, you may complain to the Data Protection Board of India.</p></div></section>`;
+
+/* ---------- login ---------- */
+V.login=()=>{if(currentCustomer()){setTimeout(()=>go('dashboard'));return ''}
+  const k=kicked?`<p class="note warn">You were logged out because your account was opened on another phone. Only one device can be logged in at a time.</p>`:'';kicked=false;
+  if(pendingReg)return `<section class="band"><div class="wrap" style="max-width:520px"><h1>Create your account</h1><p class="mute">Mobile ${esc(mask(pendingReg.mobile))} is verified.</p><form data-form="reg" class="card"><label>Your name<input id="regName" autocomplete="name" required maxlength="60"></label><label>Referral code (optional)<input id="regRef" autocomplete="off" style="text-transform:uppercase"></label><small>A referral code can only be added now, not later.</small><button class="btn">Create account</button></form></div></section>`;
+  return `<section class="band"><div class="wrap two" style="max-width:980px"><div><h1>Log in or register</h1><p class="lead" style="color:var(--mute)">Use your mobile number. We send a 6-digit code that works for 5 minutes.</p>${k}
+<form data-form="otp1" class="card"><label>Mobile number<div class="row" style="flex-wrap:nowrap"><span class="chip">+91</span><input id="mob" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="98555 01001" value="${esc(devOtp?.mobile||'')}" required></div></label><button class="btn">Send OTP</button></form>
+${devOtp?`<form data-form="otp2" class="card" style="margin-top:14px"><label>Enter the 6-digit code<input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label><button class="btn">Verify and continue</button></form>`:''}</div>
+<div class="card panel"><h3>Development SMS inbox</h3><p class="mute">In development the console OTP provider shows codes here. In production this box does not exist and the code arrives by SMS.</p>${devOtp?`<p>Code for ${esc(mask(devOtp.mobile))}:</p><p class="big">${esc(devOtp.code)}</p><small>Sent ${fmtT(devOtp.at)}, valid 5 minutes</small>`:'<p>No code sent yet.</p>'}<p style="margin-top:14px"><small>Sample customers: 9855501001 (Aarav), 9855501002 (Priya), 9855501003 (expired), 9855501005 (Kabir). Any new number registers a new customer.</small></p></div></div></section>`};
+
+/* ---------- customer dashboard ---------- */
+function latestRed(uid){return S.reds.filter(r=>r.userId===uid&&r.source==='digital').sort((a,b)=>b.createdAt-a.createdAt)[0]}
+function claimBox(u){
+  if(sweep())save();
+  const si=subInfo(u.id),e=elig(u.id),pend=S.reds.find(r=>r.userId===u.id&&r.status==='PENDING'),lr=latestRed(u.id),lc=lastConfirmed(u.id);
+  let top='';
+  if(lc!=null&&now()-lc<S.settings.cooldownMin*MIN&&!pend){const r=S.reds.find(x=>x.userId===u.id&&x.confirmedAt===lc);top=`<div class="success">CHAI SUCCESSFULLY CLAIMED!<small>Confirmed at ${fmtT(lc)}${r?.staffId?' by '+esc(staffBy(r.staffId)?.name||'staff'):''}</small></div>`}
+  else if(lr&&!pend&&['REJECTED','EXPIRED','CANCELLED'].includes(lr.status)&&now()-(lr.endedAt||lr.createdAt)<15*MIN)top=`<p class="note ${lr.status==='CANCELLED'?'warn':'bad'}">${lr.status==='REJECTED'?`Staff rejected your last claim: ${esc(lr.rejectReason)}.`:lr.status==='EXPIRED'?'Your last claim expired before staff confirmed it.':'You cancelled your last claim.'} No cooldown was started.</p>`;
+  let body;
+  if(u.suspended)body=`<p class="note bad"><b>Account suspended.</b> ${esc(u.suspendReason)} Please speak to the stall owner.</p><button class="btn claimbtn" disabled>CLAIM CHAI</button>`;
+  else if(si.status==='none')body=`<p>Your membership is not active yet. Pay Rs ${S.settings.price} by UPI and submit the reference. ${S.payReqs.some(r=>r.userId===u.id&&r.status==='pending')?'<span class="chip warn">Payment under review</span>':''}</p><a class="btn claimbtn" href="#membership">ACTIVATE MEMBERSHIP</a>`;
+  else if(si.status==='scheduled')body=`<p class="note warn">Your membership starts on ${fmtD(si.list.find(s=>s.startsAt>now()).startsAt)}.</p><button class="btn claimbtn" disabled>CLAIM CHAI</button>`;
+  else if(si.status==='expired')body=`<p class="note bad"><b>Subscription expired</b> on ${validThrough(si.expiresAt)}. Pay Rs ${S.settings.price} by UPI to ${esc(S.settings.upiId||'the stall')} and submit the UTR, or pay at the counter and ask the owner to activate it.</p><a class="btn claimbtn" href="#membership">RENEW MEMBERSHIP</a>`;
+  else if(pend)body=`<div class="card panel" style="text-align:center;display:grid;gap:8px"><b class="big">Waiting for staff confirmation</b><p style="margin:0">Show this screen at the counter.</p><p class="qname" style="margin:0">${esc(u.name)}</p><p style="margin:0">${esc(u.membershipId)}</p><small>Request expires in ${cd(pend.expiresAt)}. No cooldown starts unless staff confirm.</small></div><button class="btn alt" data-act="cancelClaim" data-id="${pend.id}">Cancel claim</button>`;
+  else if(e.eligibleNow)body=`<button class="btn claimbtn" data-act="claim">CLAIM CHAI</button><small style="text-align:center">Tap at the stall. Staff confirm the handover.</small>`;
+  else if(!e.stallOpenNow&&(lc==null||lc+S.settings.cooldownMin*MIN<=now()))body=`<p class="note warn"><b>Stall currently closed.</b> Your next chai is available ${esc(whenLabel(e.availableAt))}.</p><button class="btn claimbtn" disabled>Next chai ${esc(whenLabel(e.availableAt))}</button><p class="cdbox" style="text-align:center">${cd(e.availableAt)}</p>`;
+  else body=`<button class="btn claimbtn" disabled>Next chai ${esc(whenLabel(e.availableAt))}</button><p class="cdbox" style="text-align:center;margin:0">${cd(e.availableAt)}</p><small style="text-align:center">60 minutes from your last confirmed cup${e.nextEligibleAt!==lc+S.settings.cooldownMin*MIN?', moved to the next opening time':''}.</small>`;
+  return `<div class="claim">${top}${body}</div>`;
+}
+function passHtml(u){const si=subInfo(u.id),n=S.reds.filter(r=>r.userId===u.id&&r.status==='CONFIRMED').length;return `<div class="row" style="justify-content:space-between"><span>${esc(S.settings.stallName)}</span><span>${statusChip(u)}</span></div><div class="nm">${esc(u.name)}</div><dl><div><dt>Membership ID</dt><dd>${esc(u.membershipId)}</dd></div><div><dt>Valid through</dt><dd>${si.expiresAt?validThrough(si.expiresAt):'—'}</dd></div><div><dt>Days left</dt><dd>${si.status==='active'?Math.ceil((si.expiresAt-now())/DAY):0}</dd></div><div><dt>Cups so far</dt><dd>${n}</dd></div></dl>`}
+function reminderBox(u){const m=reminderMarker(u);if(m==null||u.reminderDismissedFor===m)return '';if(u.reminderShownFor!==m&&shownReminder!==m){u.reminderShownFor=m;shownReminder=m;save()}else if(shownReminder!==m)return '';
+  return `<div class="banner" role="status"><div><b>Your next chai is waiting!</b><br>You haven't claimed your next cup yet. Visit our stall and enjoy your chai.</div><button class="btn sm dark" data-act="dismissRem" data-v="${m}">Dismiss</button></div>`}
+V.dashboard=()=>{const u=currentCustomer();if(!u){setTimeout(()=>go('login'));return ''}
+  const si=subInfo(u.id),cups=S.reds.filter(r=>r.userId===u.id&&r.status==='CONFIRMED').sort((a,b)=>b.confirmedAt-a.confirmedAt);
+  live={'L-claim':()=>claimBox(u),'L-rem':()=>reminderBox(u),'L-pass':()=>passHtml(u)};
+  return `<section class="band"><div class="wrap two"><div style="display:grid;gap:16px"><div id="L-rem">${reminderBox(u)}</div>
+<div class="pass" id="L-pass">${passHtml(u)}</div>
+<div class="card" id="L-claim">${claimBox(u)}</div>
+<small>Server time (IST): <span id="srvTime">${fmtTs(now())}</span>. Countdowns use server time, so a wrong phone clock does not change them.</small></div>
+<div style="display:grid;gap:16px"><div class="card"><h3>Recent cups</h3>${cups.length?`<div class="scroll"><table><tbody>${cups.slice(0,10).map(r=>`<tr><td>${fmtDT(r.confirmedAt)}</td><td>${r.source==='manual_paper'?'<span class="chip warn">Paper log</span>':esc(staffBy(r.staffId)?.name||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">No cups yet.</p>'}</div>
+<div class="card"><h3>Membership</h3><p>${si.status==='active'?`Renewing early adds ${S.settings.durationDays} days to ${validThrough(si.expiresAt)}.`:'Renew to keep enjoying chai.'}</p><div class="row"><a class="btn sm" href="#membership">${si.status==='active'?'Renew early':'Renew membership'}</a><a class="btn sm alt" href="#referral">Refer a friend</a></div></div>
+<div class="card"><h3>Account</h3><div class="row"><button class="btn sm alt" data-act="logout">Log out</button><button class="btn sm alt" data-act="delReq">Request account deletion</button><button class="btn sm alt" data-act="otherPhone" title="Demo of the one-session rule">Demo: log in from another phone</button></div></div></div></div></section>`};
+V.referral=()=>{const u=currentCustomer();if(!u)return `<section class="band"><div class="wrap two"><div><h1>Refer a friend, both get ${S.settings.referralDays} days</h1><p class="lead" style="color:var(--mute)">When a friend registers with your code and their first Rs ${S.settings.price} payment is verified, you both get ${S.settings.referralDays} extra membership days.</p><a class="btn" href="#login">Log in to see your code</a></div></div></section>`;
+  const refs=S.referrals.filter(r=>r.referrerId===u.id),earned=S.rewards.filter(w=>w.userId===u.id).reduce((a,w)=>a+w.days,0),link=S.settings.siteUrl.split('?')[0]+'?ref='+u.referralCode;
+  return `<section class="band"><div class="wrap two"><div><h1>Refer a friend</h1><p class="lead" style="color:var(--mute)">You both get ${S.settings.referralDays} extra days when your friend’s first Rs ${S.settings.price} payment is verified. Codes work only at registration.</p>
+<div class="card"><p class="mute" style="margin:0">Your code</p><p class="big">${esc(u.referralCode)}</p><div class="row"><code>${esc(link)}</code><button class="btn sm" data-act="copy" data-v="${esc(link)}">Copy link</button></div></div></div>
+<div class="card"><div class="stats"><div class="stat"><b>${refs.length}</b>Total referrals</div><div class="stat"><b>${refs.filter(r=>r.status==='pending').length}</b>Pending</div><div class="stat"><b>${refs.filter(r=>r.status==='successful').length}</b>Successful</div><div class="stat"><b>${earned}</b>Days earned</div></div>
+${u.bankedDays?`<p class="note warn" style="margin-top:12px">${u.bankedDays} bonus day(s) are saved and will be added when you next activate.</p>`:''}
+${refs.length?`<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Friend</th><th>Joined</th><th>Status</th></tr></thead><tbody>${refs.map(r=>{const f=user(r.referredId);return `<tr><td>${esc(f.name.split(' ')[0])}</td><td>${fmtD(r.createdAt)}</td><td>${r.status==='successful'?'<span class="chip ok">Successful</span>':'<span class="chip warn">Waiting for first payment</span>'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="mute" style="margin-top:12px">No referrals yet.</p>'}</div></div></section>`};
+
+/* ---------- staff ---------- */
+function queueHtml(a){if(sweep())save();const q=S.reds.filter(r=>r.status==='PENDING').sort((x,y)=>x.createdAt-y.createdAt);
+  return q.length?q.map(r=>{const u=user(r.userId);return `<article class="qcard${now()-r.createdAt<15e3?' fresh':''}"><div class="qname">${esc(u.name)}</div><div class="mute">${esc(mask(u.mobile))} · ${esc(u.membershipId)}</div><div>${statusChip(u)}</div><div>Waiting ${up(r.createdAt)} · expires in ${cd(r.expiresAt)}</div>
+${rejectOpen===r.id?`<div class="row">${['Customer not at the stall','Different person','Other'].map(x=>`<button class="btn sm red" data-act="reject" data-id="${r.id}" data-v="${x}">${x}</button>`).join('')}<button class="btn sm alt" data-act="rejectOpen" data-id="">Back</button></div>`:`<div class="qact"><button class="btn" data-act="confirm" data-id="${r.id}">Confirm handover</button><button class="btn alt" data-act="rejectOpen" data-id="${r.id}">Reject</button></div>`}</article>`}).join(''):`<div class="card panel" style="text-align:center"><p class="big" style="margin:0">No pending claims</p><p class="mute" style="margin:0">New claims appear here by themselves.</p></div>`}
+function lookupHtml(){const q=lookQ.trim().toUpperCase();if(!q)return '';const u=S.users.find(x=>!x.deleted&&(x.mobile===q||x.membershipId===q||x.membershipId==='CHAI-'+q.padStart(6,'0')));if(!u)return '<p class="note bad">No customer found.</p>';const e=elig(u.id),lc=lastConfirmed(u.id);
+  return `<div class="card panel"><div class="qname">${esc(u.name)}</div><p>${esc(mask(u.mobile))} · ${esc(u.membershipId)}</p><p>${statusChip(u)}</p><p>Last cup: ${lc?fmtDT(lc):'none'}<br>Next eligible: ${e.eligibleNow?'<b>now</b>':esc(whenLabel(e.availableAt))}</p></div>`}
+V.staff=()=>{const a=sessionOf('staff');if(!a)return `<section class="band"><div class="wrap" style="max-width:480px"><h1>Staff login</h1><form data-form="staffLogin" class="card"><label>Username<input id="sUser" autocomplete="username" required></label><label>Password<input id="sPw" type="password" autocomplete="current-password" required></label><button class="btn">Log in</button><small>Sample staff: ravi / staff123. Each staff member has their own login.</small></form></div></section>`;
+  const me=staffBy(a.id);live={'L-queue':()=>queueHtml(a),'L-look':lookupHtml,'L-mine':()=>String(S.reds.filter(r=>r.staffId===a.id&&r.status==='CONFIRMED'&&dateKey(r.confirmedAt)===dateKey(now())).length),'L-sopen':openLine};
+  return `<section class="band"><div class="wrap two"><div><div class="row" style="justify-content:space-between"><h1 style="margin:0">Live claim queue</h1><span id="L-sopen">${openLine()}</span></div><p class="mute">${esc(me.name)} · confirmed by you today: <b id="L-mine">0</b></p>
+<div class="row" style="margin-bottom:14px"><button class="btn sm alt" data-act="sound">${soundOn?'Sound alerts on':'Turn on sound alerts'}</button><button class="btn sm alt" data-act="staffLogout">Log out</button></div>
+<div class="list" id="L-queue">${queueHtml(a)}</div></div>
+<div><div class="card"><h3>Find a customer</h3><form data-form="look"><label>Mobile number or membership ID<input id="lookQ" value="${esc(lookQ)}" placeholder="9855501001 or CHAI-000101"></label><button class="btn">Look up</button></form><div id="L-look" style="margin-top:12px">${lookupHtml()}</div></div>
+<div class="card panel" style="margin-top:16px"><h3>If the internet is down</h3><p>Digital claims pause. Write each cup in the paper log: customer name, membership ID, time, your name. The owner enters these later as manual entries.</p></div></div></div></section>`};
+
+/* ---------- admin ---------- */
+const TABS=[['overview','Overview'],['payments','Payments'],['customers','Customers'],['claims','Claims'],['referrals','Referrals'],['staff','Staff'],['hours','Hours'],['settings','Settings'],['audit','Audit log'],['exports','Exports'],['tests','Rule tests']];
+const A={};
+A.overview=()=>{const t=now(),d=stats(dayStart(t),dayStart(t)+DAY),m=stats(monthStart(t),t+1),pending=S.payReqs.filter(r=>r.status==='pending').length,dels=S.deletions.filter(x=>x.status==='pending').length;
+  const per={};for(const r of S.reds)if(r.status==='CONFIRMED'&&r.source==='digital')per[r.staffId]=(per[r.staffId]||0)+1;const mx=Math.max(1,...Object.values(per));
+  const blk=(x,lbl)=>`<div class="card"><h3>${lbl}</h3><div class="stats">${[['New customers',x.newCustomers],['Activations',x.activations],['Renewals',x.renewals],['Revenue recorded','Rs '+x.revenue.toLocaleString('en-IN')],['Cups redeemed',x.redemptions],['Paper-log cups',x.manual],['Referral conversions',x.referrals]].map(([l,v])=>`<div class="stat"><b>${v}</b>${l}</div>`).join('')}</div></div>`;
+  return `${pending||dels?`<p class="note warn">${pending?`<b>${pending}</b> payment request(s) waiting. `:''}${dels?`<b>${dels}</b> deletion request(s) waiting.`:''}</p>`:''}
+<div class="stats" style="margin-bottom:16px"><div class="stat"><b>${d.active}</b>Active memberships now</div><div class="stat"><b>${d.expired}</b>Expired memberships</div><div class="stat"><b>${S.reds.filter(r=>r.status==='PENDING').length}</b>Claims waiting at stall</div></div>
+<div class="two">${blk(d,'Today')}${blk(m,'This month')}</div>
+<div class="card" style="margin-top:16px"><h3>Cups confirmed per staff member (all time)</h3>${Object.keys(per).length?Object.entries(per).map(([id,n])=>`<div style="display:grid;grid-template-columns:8em 1fr 3em;gap:10px;align-items:center;margin:6px 0"><span>${esc(staffBy(id)?.name||id)}</span><span style="height:14px;border-radius:7px;background:var(--leaf);width:${n/mx*100}%"></span><b>${n}</b></div>`).join(''):'<p class="mute">None yet.</p>'}</div>`};
+A.payments=()=>{const pend=S.payReqs.filter(r=>r.status==='pending').sort((a,b)=>a.createdAt-b.createdAt);
+  return `<h2>Payment requests</h2><p class="mute">Check each UTR in the bank or UPI statement before approving. Approving activates ${S.settings.durationDays} days at Rs ${S.settings.price}.</p>
+<div class="list">${pend.length?pend.map(r=>{const u=user(r.userId),si=subInfo(u.id);return `<div class="card"><div class="row" style="justify-content:space-between"><div><b>${esc(u.name)}</b> · ${esc(u.membershipId)} · ${esc(mask(u.mobile))}<br><small>Submitted ${fmtDT(r.createdAt)}${r.note?' · “'+esc(r.note)+'”':''}</small></div><div><span class="chip ${r.amount===S.settings.price?'ok':'bad'}">Rs ${r.amount}</span> <code>${esc(r.ref)}</code></div></div>
+${si.status==='active'?`<p class="note warn" style="margin-top:10px">Active until ${validThrough(si.expiresAt)}: this is an early renewal and adds ${S.settings.durationDays} days to that date.</p>`:''}
+<div class="row" style="margin-top:10px;align-items:end"><label>Activation date<input type="date" id="ad-${r.id}" value="${dateKey(now())}"></label><button class="btn" data-act="approve" data-id="${r.id}">Approve and activate</button><label style="flex:1 1 200px">Reason, if rejecting<input id="rr-${r.id}" placeholder="UTR not found in statement"></label><button class="btn red" data-act="rejectPay" data-id="${r.id}">Reject</button></div></div>`}).join(''):'<p class="mute">No pending requests.</p>'}</div>
+<h2 style="margin-top:28px">Recorded payments</h2><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Customer</th><th>Reference</th><th>Amount</th><th>Status</th><th>Refund</th></tr></thead><tbody>${S.payments.slice().sort((a,b)=>b.createdAt-a.createdAt).map(p=>`<tr><td>${fmtD(p.createdAt)}</td><td>${esc(user(p.userId)?.name)}</td><td><code>${esc(p.ref)}</code><br><small>${p.provider}</small></td><td>Rs ${p.amount}${p.refunded?` (−${p.refunded})`:''}</td><td>${p.status}</td><td>${p.refunded<p.amount?`<details><summary>Record refund</summary><form data-form="refund" data-id="${p.id}" style="margin-top:8px"><label>Amount<input type="number" id="rfA-${p.id}" value="${p.amount-p.refunded}"></label><label>Reason<input id="rfR-${p.id}"></label><label class="inl"><input type="checkbox" id="rfE-${p.id}"> End the subscription now</label><button class="btn sm red">Record refund</button></form></details>`:''}</td></tr>`).join('')}</tbody></table></div>`};
+function custDetail(u){const si=subInfo(u.id),reds=S.reds.filter(r=>r.userId===u.id).sort((a,b)=>b.createdAt-a.createdAt),del=S.deletions.find(d=>d.userId===u.id&&d.status==='pending');
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(u.name)}</h2><button class="btn sm alt" data-act="adminSel" data-id="">Back to list</button></div>
+<p>${esc(u.membershipId)} · ${esc(mask(u.mobile))} · registered ${fmtD(u.regAt)} · referral code ${esc(u.referralCode)}</p><p>${statusChip(u)} ${u.bankedDays?`<span class="chip warn">${u.bankedDays} banked day(s)</span>`:''}</p>
+${u.suspended&&!u.deleted?`<p class="note bad">Suspended: ${esc(u.suspendReason)}</p>`:''}${del?`<p class="note warn">Deletion requested ${fmtD(del.at)}. <button class="btn sm red" data-act="anonymise" data-id="${u.id}">Anonymise now</button></p>`:''}
+<h3 style="margin-top:16px">Subscriptions</h3>${si.list.length?`<div class="scroll"><table><thead><tr><th>Type</th><th>Starts</th><th>Valid through</th><th>Price</th></tr></thead><tbody>${si.list.map(s=>`<tr><td>${s.kind}</td><td>${fmtD(s.startsAt)}</td><td>${validThrough(s.expiresAt)}</td><td>Rs ${s.price} / ${s.durationDays} d</td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">None.</p>'}
+${u.deleted?'':`<div class="grid" style="margin-top:16px"><form data-form="bonus" data-id="${u.id}" class="card panel"><h3>Grant bonus days</h3><label>Days<input type="number" id="bD" value="1" min="1" max="365"></label><label>Reason<input id="bR" required placeholder="Stall closed for repairs"></label><button class="btn sm">Add days</button></form>
+<form data-form="expiry" data-id="${u.id}" class="card panel"><h3>Change expiry</h3><label>Valid through<input type="date" id="eD" value="${si.expiresAt?dateKey(si.expiresAt-1):''}"></label><label>Reason<input id="eR" required></label><button class="btn sm">Save expiry</button></form>
+<form data-form="susp" data-id="${u.id}" class="card panel"><h3>${u.suspended?'Unsuspend':'Suspend'} account</h3><label>Reason<input id="sR" required placeholder="${u.suspended?'Issue resolved':'Account shared with another person'}"></label><button class="btn sm ${u.suspended?'':'red'}">${u.suspended?'Unsuspend':'Suspend'}</button></form></div>`}
+<h3 style="margin-top:16px">Claims and cups</h3><div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>Status</th><th>Staff</th><th>Note</th></tr></thead><tbody>${reds.slice(0,40).map(r=>`<tr><td>${fmtDT(r.confirmedAt||r.createdAt)}</td><td>${r.status}${r.source==='manual_paper'?' <span class="chip warn">Paper log</span>':''}</td><td>${esc(r.paperStaff||staffBy(r.staffId)?.name||'')}</td><td>${esc(r.rejectReason||r.manualReason||'')}</td></tr>`).join('')}</tbody></table></div></div>`}
+function custList(){const q=adminQ.trim().toLowerCase();const list=S.users.filter(u=>!q||[u.name,u.mobile,u.id,u.membershipId].some(x=>String(x).toLowerCase().includes(q)));
+  return `<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Membership ID</th><th>Mobile</th><th>Status</th><th></th></tr></thead><tbody>${list.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.membershipId)}</td><td>${esc(mask(u.mobile))}</td><td>${statusChip(u)}</td><td><button class="btn sm alt" data-act="adminSel" data-id="${u.id}">Open</button></td></tr>`).join('')||'<tr><td colspan="5">No match.</td></tr>'}</tbody></table></div>`}
+A.customers=()=>{if(adminSel&&user(adminSel))return custDetail(user(adminSel));
+  return `<div class="two"><div><label>Search by name, phone, customer ID or membership ID<input id="aq" value="${esc(adminQ)}" autocomplete="off"></label><div id="custList" style="margin-top:12px">${custList()}</div></div>
+<form data-form="addCust" class="card"><h3>Add a customer</h3><p class="mute">For customers registering at the counter. They log in later with OTP on this number.</p><label>Name<input id="acN" required></label><label>Mobile<input id="acM" inputmode="numeric" maxlength="10" required></label><button class="btn">Add customer</button></form></div>`};
+A.claims=()=>{const f=claimFilter,reds=S.reds.filter(r=>f==='all'||(f==='manual'?r.source==='manual_paper':r.status===f.toUpperCase())).sort((a,b)=>(b.confirmedAt||b.createdAt)-(a.confirmedAt||a.createdAt)).slice(0,100);
+  return `<div class="two"><div><div class="tabs">${['all','confirmed','pending','rejected','expired','cancelled','manual'].map(x=>`<button data-act="claimF" data-v="${x}" aria-pressed="${f===x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>Customer</th><th>Status</th><th>Staff</th><th>Note</th></tr></thead><tbody>${reds.map(r=>`<tr><td>${fmtDT(r.confirmedAt||r.createdAt)}</td><td>${esc(user(r.userId)?.name)}</td><td>${r.status}${r.source==='manual_paper'?' <span class="chip warn">Manual</span>':''}</td><td>${esc(r.paperStaff||staffBy(r.staffId)?.name||'')}</td><td>${esc(r.rejectReason||r.manualReason||'')}</td></tr>`).join('')||'<tr><td colspan="5">Nothing here.</td></tr>'}</tbody></table></div>
+<h3 style="margin-top:20px">Refused claim attempts</h3><div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>Customer</th><th>Reason</th></tr></thead><tbody>${S.denials.slice(-30).reverse().map(d=>`<tr><td>${fmtDT(d.at)}</td><td>${esc(user(d.userId)?.name)}</td><td>${esc(d.reason)}</td></tr>`).join('')||'<tr><td colspan="3">None.</td></tr>'}</tbody></table></div></div>
+<form data-form="manual" class="card"><h3>Enter a paper-log cup</h3><p class="mute">Only for cups handed over while the internet was down. Flagged in reports and audit-logged.</p><label>Membership ID<input id="mI" placeholder="CHAI-000101" required></label><label>Date and time (IST) from the log<input type="datetime-local" id="mT" required></label><label>Staff name on the log<input id="mS" required></label><label>Reason<input id="mR" required placeholder="Internet outage at the stall"></label><button class="btn">Save manual entry</button></form></div>`};
+A.referrals=()=>`<h2>Referrals</h2><div class="scroll"><table class="stack"><thead><tr><th>Referrer</th><th>New customer</th><th>Registered</th><th>Status</th></tr></thead><tbody>${S.referrals.map(r=>`<tr><td>${esc(user(r.referrerId)?.name)}</td><td>${esc(user(r.referredId)?.name)}</td><td>${fmtD(r.createdAt)}</td><td>${r.status==='successful'?`<span class="chip ok">Converted ${fmtD(r.convertedAt)}</span>`:'<span class="chip warn">Pending first payment</span>'}</td></tr>`).join('')||'<tr><td colspan="4">No referrals yet.</td></tr>'}</tbody></table></div>
+<h2 style="margin-top:24px">Rewards issued</h2><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Customer</th><th>Days</th><th>How applied</th><th>Triggering payment</th></tr></thead><tbody>${S.rewards.map(w=>`<tr><td>${fmtD(w.at)}</td><td>${esc(user(w.userId)?.name)}</td><td>${w.days}</td><td>${esc(w.applied)}</td><td><code>${esc(S.payments.find(p=>p.id===w.triggerPaymentId)?.ref)}</code></td></tr>`).join('')||'<tr><td colspan="5">None yet.</td></tr>'}</tbody></table></div>`;
+A.staff=()=>`<div class="two"><div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Username</th><th>Status</th><th>Actions</th></tr></thead><tbody>${S.staff.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.username)}</td><td>${s.disabled?'<span class="chip bad">Disabled</span>':'<span class="chip ok">Active</span>'}</td><td><div class="row"><button class="btn sm alt" data-act="toggleStaff" data-id="${s.id}">${s.disabled?'Enable':'Disable'}</button><button class="btn sm alt" data-act="resetStaff" data-id="${s.id}">Reset password</button></div></td></tr>`).join('')}</tbody></table></div>
+<form data-form="addStaff" class="card"><h3>Add staff member</h3><p class="mute">Staff can only see the claim queue, confirm or reject, and look up customers.</p><label>Name<input id="nsN" required></label><label>Username<input id="nsU" required autocomplete="off"></label><label>Temporary password (8+ characters)<input id="nsP" required autocomplete="new-password"></label><button class="btn">Create staff login</button></form></div>`;
+A.hours=()=>`<div class="two"><form data-form="hours" class="card"><h3>Weekly hours (IST)</h3><p class="mute">Default: 10:00 AM to 3:00 PM and 5:00 PM to 10:00 PM. These are locked business rules; change them only with the owner's approval.</p>
+${WDL.map((d,i)=>{const w=S.hours[i];return `<fieldset style="border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px"><legend><label class="inl"><input type="checkbox" id="op-${i}" ${S.holidays.includes(i)?'':'checked'}> ${d} open</label></legend><div class="row">${[0,1].map(j=>`<input type="time" id="h-${i}-${j}-a" value="${w[j]?minStr(w[j][0]):''}" style="width:auto;flex:1"><span>to</span><input type="time" id="h-${i}-${j}-b" value="${w[j]?minStr(w[j][1]):''}" style="width:auto;flex:1">`).join('<span style="flex-basis:100%"></span>')}</div></fieldset>`}).join('')}<button class="btn">Save weekly hours</button></form>
+<div style="display:grid;gap:16px"><form data-form="closure" class="card"><h3>Special closing days</h3><label>Date<input type="date" id="clD" required></label><label>Reason<input id="clR" placeholder="Diwali"></label><button class="btn">Close this day</button></form>
+<div class="card"><h3>Closures</h3>${S.closures.length?S.closures.map(c=>`<div class="row" style="justify-content:space-between;margin:6px 0"><span>${fmtD(keyStart(c.date))}: ${esc(c.reason)}</span><button class="btn sm alt" data-act="rmClosure" data-v="${c.date}">Remove</button></div>`).join(''):'<p class="mute">None planned.</p>'}</div></div></div>`;
+A.settings=()=>{const s=S.settings,f=(id,l,v,ph='')=>`<label>${l}<input id="st-${id}" value="${esc(v)}" placeholder="${esc(ph)}"></label>`;
+  return `<div class="two"><form data-form="settings" class="card"><h3>Stall and payment details</h3>${f('stallName','Stall name',s.stallName)}${f('upiId','UPI ID shown to customers',s.upiId,'yourname@bank')}${f('upiName','UPI payee name',s.upiName)}${f('phone','Phone',s.phone)}${f('address','Stall address',s.address)}${f('email','Email',s.email)}${f('siteUrl','Website address (used in the stall QR)',s.siteUrl)}
+<label>Claim expiry (minutes)<input type="number" id="st-claimTtlMin" min="1" max="10" value="${s.claimTtlMin}"></label><label>Reminder after (hours)<input type="number" id="st-reminderHours" min="1" max="12" value="${s.reminderHours}"></label><button class="btn">Save settings</button></form>
+<div class="card"><h3>Locked business rules</h3><p class="mute">Change only with the owner's written approval.</p><table class="ruled"><tbody><tr><td>Price</td><td>Rs ${s.price}</td></tr><tr><td>Duration</td><td>${s.durationDays} days (activation day is day 1)</td></tr><tr><td>Interval</td><td>${s.cooldownMin} minutes, no daily limit</td></tr><tr><td>Referral reward</td><td>${s.referralDays} days each</td></tr><tr><td>Tiers</td><td>None</td></tr></tbody></table></div></div>`};
+A.audit=()=>`<p class="mute">Append-only. Entries cannot be edited or deleted.</p><div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>Who</th><th>Action</th><th>Old</th><th>New</th><th>Reason</th></tr></thead><tbody>${S.audit.slice().reverse().slice(0,200).map(e=>`<tr><td>${fmtDT(e.at)}</td><td>${esc(e.actor)}</td><td><code>${esc(e.action)}</code></td><td><code>${esc(e.old?JSON.stringify(e.old):'')}</code></td><td><code>${esc(e.new?JSON.stringify(e.new):'')}</code></td><td>${esc(e.reason)}</td></tr>`).join('')}</tbody></table></div>`;
+const csv=rows=>rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
+A.exports=()=>`<p class="mute">Downloads are blocked in this preview, so copy the CSV and paste it into Excel or Google Sheets. The real app downloads a file.</p><div class="row"><button class="btn" data-act="exp" data-v="customers">Customers CSV</button><button class="btn" data-act="exp" data-v="redemptions">Redemptions CSV</button>${exportText?'<button class="btn alt" data-act="copyExp">Copy</button>':''}</div><textarea id="expTxt" readonly style="margin-top:12px;min-height:280px">${esc(exportText)}</textarea>`;
+A.tests=()=>`<p class="mute">Runs the eligibility table and the claim, payment, referral, reminder and permission rules against a separate in-memory copy. Your data is not touched.</p><button class="btn" data-act="runTests">Run all rule tests</button>${testResults?`<p style="margin-top:14px"><b>${testResults.filter(r=>r.ok).length} of ${testResults.length} passed</b></p><div class="scroll"><table class="stack"><thead><tr><th>Test</th><th>Result</th><th>Detail</th></tr></thead><tbody>${testResults.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.ok?'<span class="chip ok">Pass</span>':'<span class="chip bad">Fail</span>'}</td><td>${esc(r.detail)}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+V.admin=()=>{const a=sessionOf('admin');if(!a)return `<section class="band"><div class="wrap" style="max-width:480px"><h1>Admin login</h1><form data-form="adminLogin" class="card"><label>Username<input id="aUser" autocomplete="username" required></label><label>Password<input id="aPw" type="password" autocomplete="current-password" required></label><button class="btn">Log in</button><small>Sample admin: admin / admin123</small></form></div></section>`;
+  live={'L-dirty':()=>dirtyAdmin?'<button class="btn sm" data-act="adminRefresh">New activity: refresh</button>':''};
+  return `<section class="band"><div class="wrap"><div class="row" style="justify-content:space-between"><h1 style="margin:0">Admin</h1><div class="row"><span id="L-dirty"></span><button class="btn sm alt" data-act="adminLogout">Log out</button></div></div><p class="mute">Sample data is loaded. Use Demo tools to start empty.</p>
+<div class="tabs" role="toolbar">${TABS.map(([k,l])=>`<button data-act="tab" data-v="${k}" aria-pressed="${adminTab===k}">${l}${k==='payments'&&S.payReqs.some(r=>r.status==='pending')?` (${S.payReqs.filter(r=>r.status==='pending').length})`:''}</button>`).join('')}</div>${A[adminTab]()}</div></section>`};
+
+/* ---------- static QR ---------- */
+V.qr=()=>{let svg='<p class="note warn">The QR library did not load. Check your connection and reload.</p>';try{const q=qrcode(0,'M');q.addData(S.settings.siteUrl);q.make();svg=q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){}
+  return `<section class="band"><div class="wrap two"><div><h1>Stall QR code</h1><p class="lead" style="color:var(--mute)">One permanent code for the counter. It only opens the website and never authorises a cup by itself: staff confirm every handover.</p><p>Points to <code>${esc(S.settings.siteUrl)}</code>. Change it in Admin, Settings, once your domain is live.</p><button class="btn alt" data-act="copySvg">Copy QR as SVG</button><p class="mute" style="margin-top:10px">Print it about 15 cm wide, laminate it, and fix it at eye level near the counter.</p></div>
+<div class="printcard"><b style="font:700 28px Sora,sans-serif">${esc(S.settings.stallName)}</b><span>Scan for your monthly chai pass</span><div class="qrbox" id="qrSvg">${svg}</div><b>Rs 500 / month · one cup every hour</b><small style="color:#6c5a4d">Log in, tap Claim chai, and staff will confirm.</small></div></div></section>`};
+
+/* ---------- demo tools ---------- */
+function demoHtml(){return `<div class="row" style="justify-content:space-between"><b>Demo tools</b><button class="btn sm alt" data-act="demoClose">Close</button></div>
+<div><small>Server clock (IST), shared by all tabs</small><div class="big" id="demoClock">${fmtTs(now())}</div><small>${fmtD(now())}${S.clockOffset?' · moved by '+Math.round(S.clockOffset/MIN)+' min':''}. Moving the clock expires open claims.</small></div>
+<div class="row">${[['+1 min',MIN],['+5 min',5*MIN],['+1 hour',HOUR],['+6 hours',6*HOUR],['+1 day',DAY]].map(([l,v])=>`<button class="btn sm alt" data-act="tshift" data-v="${v}">${l}</button>`).join('')}</div>
+<form data-form="tset" class="row" style="display:flex;align-items:end"><label style="flex:1">Jump to (IST)<input type="datetime-local" id="tJump"></label><button class="btn sm">Go</button></form>
+<button class="btn sm alt" data-act="treal">Back to real time</button>
+<div><small>Open the staff screen in a second tab and claim from the customer dashboard in this one: the queue updates on its own.</small><div class="row" style="margin-top:6px"><a class="btn sm" href="#dashboard">Customer</a><a class="btn sm" href="#staff">Staff</a><a class="btn sm" href="#admin">Admin</a><a class="btn sm alt" href="#qr">Stall QR</a></div></div>
+<small>Sample logins. Customer: 9855501001. Staff: ravi / staff123. Admin: admin / admin123.</small>
+<div class="row"><button class="btn sm alt" data-act="reseed">Reload sample data</button><button class="btn sm red" data-act="wipe">Start empty</button></div>`}
+
+/* ---------- rule tests ---------- */
+function runTests(){
+  const out=[],T={t:0},keep=S,keepNow=nowFn;
+  const t=(name,fn)=>{try{const r=fn();out.push({name,ok:r===true,detail:r===true?'':String(r)})}catch(e){out.push({name,ok:false,detail:e.message})}};
+  const base=keyStart('2026-12-16'),at=(h,m,s=0,d=0)=>base+d*DAY+(h*60+m)*MIN+s*1000;
+  const sch={cooldownMin:60,windows:Array.from({length:7},()=>[[600,900],[1020,1320]]),holidays:[]},none=new Set();
+  const exp=(last,want,cl=none,s=sch)=>{const r=computeNextEligible(last,s,cl,last);return r.nextEligibleAt===want||`got ${fmtDT(r.nextEligibleAt)}, expected ${fmtDT(want)}`};
+  t('Last 11:30 AM → next 12:30 PM',()=>exp(at(11,30),at(12,30)));
+  t('Last 2:30 PM → next 5:00 PM (3:30 PM is in the break)',()=>exp(at(14,30),at(17,0)));
+  t('Last 2:59 PM → next 5:00 PM',()=>exp(at(14,59),at(17,0)));
+  t('Last 9:30 PM → 10:00 AM next open day',()=>exp(at(21,30),at(10,0,0,1)));
+  t('Last 9:00 PM before a special closing day → 10:00 AM on the next open day',()=>exp(at(21,0),at(10,0,0,2),new Set(['2026-12-17'])));
+  t('Last 9:00 PM before a weekly holiday (Thursday) → Friday 10:00 AM',()=>exp(at(21,0),at(10,0,0,2),none,{...sch,holidays:[4]}));
+  t('Two closed days in a row are both skipped',()=>exp(at(21,0),at(10,0,0,3),new Set(['2026-12-17','2026-12-18'])));
+  t('Exactly 60 minutes, stall open → allowed',()=>computeNextEligible(at(11,0),sch,none,at(12,0)).eligibleNow||'was rejected');
+  t('59 minutes 59 seconds → rejected',()=>!computeNextEligible(at(11,0,1),sch,none,at(12,0)).eligibleNow||'was allowed');
+  t('Last 2:00 PM → 3:00 PM is closed, so 5:00 PM',()=>exp(at(14,0),at(17,0)));
+  t('First claim ever while open → allowed now',()=>computeNextEligible(null,sch,none,at(10,0)).eligibleNow||'was rejected');
+  t('3:00:00 PM counts as closed',()=>!computeNextEligible(null,sch,none,at(15,0)).stallOpenNow||'shown as open');
+  t('9:59:59 PM counts as open',()=>computeNextEligible(null,sch,none,at(21,59,59)).stallOpenNow||'shown as closed');
+  try{
+    testing=true;S=fresh();nowFn=()=>T.t;T.t=at(10,0);
+    const adm={role:'admin',id:'ad_1'};S.staff.push({id:'s1',username:'s1',name:'S1',pw:'x',disabled:false},{id:'s2',username:'s2',name:'S2',pw:'x',disabled:false});
+    const st1={role:'staff',id:'s1'},st2={role:'staff',id:'s2'};
+    const mkActive=(name,mob,ref)=>{const u=makeUser(name,mob,ref||null);const r=submitPayment({role:'customer',id:u.id},500,'UTR'+mob,'');approvePayment(adm,r.id,dateKey(T.t));return u};
+    const c=u=>({role:'customer',id:u.id});
+    const msg=fn=>{try{fn();return 'no error'}catch(e){return e.message}};
+    const u1=mkActive('Asha','9000000001');
+    t('Subscription expired → claim refused',()=>{const u=makeUser('Old','9000000002');const r=submitPayment(c(u),500,'OLDPAY001','');approvePayment(adm,r.id,'2026-11-01');const m=msg(()=>createClaim(c(u),'k-exp'));return m==='Subscription expired'||m});
+    t('Account suspended → claim refused',()=>{const u=mkActive('Sus','9000000003');setSuspended(adm,u.id,true,'test');return msg(()=>createClaim(c(u),'k-s'))==='Account suspended'});
+    t('Stall closed (3:30 PM) → claim refused',()=>{T.t=at(15,30);const m=msg(()=>createClaim(c(u1),'k-cl'));T.t=at(10,0);return m==='Stall currently closed'||m});
+    t('20 taps with the same idempotency key → one claim',()=>{const ids=new Set();for(let i=0;i<20;i++)ids.add(createClaim(c(u1),'same-key').id);return ids.size===1&&S.reds.filter(r=>r.userId===u1.id).length===1||'got '+ids.size});
+    t('Existing pending claim → second claim refused',()=>msg(()=>createClaim(c(u1),'k-2'))==='Claim already pending');
+    t('20 claims with different keys → still exactly one pending',()=>{for(let i=0;i<20;i++)try{createClaim(c(u1),'k-many-'+i)}catch(e){}return S.reds.filter(r=>r.userId===u1.id&&r.status==='PENDING').length===1});
+    const p1=S.reds.find(r=>r.userId===u1.id&&r.status==='PENDING');
+    t('Not at the stall: claim stays pending, expires after 3 min, no cooldown',()=>{T.t=at(10,3);sweep();const ok=p1.status==='EXPIRED'&&lastConfirmed(u1.id)==null&&!!createClaim(c(u1),'k-after-exp');return ok||'status '+p1.status});
+    const p2=S.reds.find(r=>r.userId===u1.id&&r.status==='PENDING');
+    t('20 confirms from two staff at once → exactly one confirmed cup',()=>{for(let i=0;i<20;i++)try{confirmClaim(i%2?st1:st2,p2.id)}catch(e){}return S.reds.filter(r=>r.userId===u1.id&&r.status==='CONFIRMED').length===1});
+    t('Second staff confirming the same claim → "Already handled"',()=>msg(()=>confirmClaim(st2,p2.id)).startsWith('Already handled'));
+    t('Cooldown starts at CONFIRMED, not at claim time',()=>{const u=mkActive('Cool','9000000004');T.t=at(11,0);const r=createClaim(c(u),'cool1');T.t=at(11,2);confirmClaim(st1,r.id);T.t=at(12,1);const a1=msg(()=>createClaim(c(u),'cool2'));T.t=at(12,2);const ok=!!createClaim(c(u),'cool3');return a1.startsWith('Next chai available')&&ok||a1});
+    t('Claim made 2:59 PM, confirmed 3:01 PM → valid',()=>{const u=mkActive('Edge','9000000005');T.t=at(14,59);const r=createClaim(c(u),'edge');T.t=at(15,1);return confirmClaim(st1,r.id).status==='CONFIRMED'});
+    t('Rejected claim starts no cooldown',()=>{const u=mkActive('Rej','9000000006');T.t=at(18,0);const r=createClaim(c(u),'rj');rejectClaim(st1,r.id,'Not at stall');return !!createClaim(c(u),'rj2')});
+    T.t=at(10,0);
+    t('Duplicate UTR refused at submission',()=>{const u=makeUser('Dup','9000000007');return msg(()=>submitPayment(c(u),500,'UTR9000000001',''))==='This payment reference has already been used.'});
+    t('Activated 16 Dec → valid through 14 Jan (day 1 = activation day)',()=>{const u=mkActive('Days','9000000008');return validThrough(subInfo(u.id).expiresAt)===fmtD(keyStart('2027-01-14'))||validThrough(subInfo(u.id).expiresAt)});
+    t('Early renewal adds 30 days to the current expiry',()=>{const before=subInfo(u1.id).expiresAt;const r=submitPayment(c(u1),500,'RENEW0001','');approvePayment(adm,r.id,dateKey(T.t));return subInfo(u1.id).expiresAt-before===30*DAY});
+    t('Amount other than Rs 500 cannot be approved',()=>{const u=makeUser('Low','9000000009');const r=submitPayment(c(u),300,'LOWPAY001','');return msg(()=>approvePayment(adm,r.id,dateKey(T.t))).startsWith('Amount is Rs 300')});
+    t('Referral: both customers get 2 days on first approved payment',()=>{const ref=user(u1.id),before=subInfo(ref.id).expiresAt;const n=makeUser('New','9000000010',ref.id);S.referrals.push({id:'rfx',referrerId:ref.id,referredId:n.id,status:'pending',createdAt:T.t});const r=submitPayment(c(n),500,'REFPAY001','');approvePayment(adm,r.id,dateKey(T.t));return subInfo(ref.id).expiresAt-before===2*DAY&&subInfo(n.id).expiresAt-keyStart(dateKey(T.t))===32*DAY||'referrer +'+(subInfo(ref.id).expiresAt-before)/DAY});
+    t('Referral: no duplicate reward on the next payment',()=>{const n=S.users.find(u=>u.name==='New');const k=S.rewards.length;const r=submitPayment(c(n),500,'REFPAY002','');approvePayment(adm,r.id,dateKey(T.t));return S.rewards.length===k});
+    t('Self-referral refused',()=>{const mine=user(u1.id);return msg(()=>register(mine.mobile,'Me again',mine.referralCode)).includes('already registered')});
+    t('Duplicate mobile registration refused',()=>msg(()=>register('9000000001','Twin',''))==='This mobile number is already registered. Log in instead.');
+    t('OTP: wrong code 5 times locks the code',()=>{requestOtp('9000000099');for(let i=0;i<5;i++)try{verifyOtp('9000000099','000000x')}catch(e){}return msg(()=>verifyOtp('9000000099',S.otps['9000000099'].code)).startsWith('Too many wrong')});
+    t('OTP: second request within 60 s refused',()=>msg(()=>requestOtp('9000000099')).startsWith('Please wait'));
+    t('OTP: code expires after 5 minutes',()=>{T.t+=2*MIN;requestOtp('9000000098');const code=S.otps['9000000098'].code;T.t+=5*MIN+1;return msg(()=>verifyOtp('9000000098',code)).startsWith('This code has expired')});
+    t('Second login ends the first session',()=>{const s1=loginCustomer(user(u1.id));const s2=loginCustomer(user(u1.id));return S.sessions.customer[u1.id]===s2.token&&s1.token!==s2.token});
+    t('Reminder: waits for opening, shows once, resets after a cup',()=>{const u=makeUser('Rem','9000000011');const r=submitPayment(c(u),500,'REMPAY001','');approvePayment(adm,r.id,'2026-12-17');
+      T.t=at(16,30,0,1);const waits=reminderMarker(u)==null;T.t=at(17,0,0,1);const m=reminderMarker(u);const right=m===at(10,0,0,1);
+      const keepSR=shownReminder;shownReminder=null;const first=reminderBox(u)!=='';shownReminder=null;const second=reminderBox(u)==='';shownReminder=keepSR;
+      const x=createClaim(c(u),'rem1');confirmClaim(st1,x.id);T.t=at(10,0,0,2);const m2=reminderMarker(u);const reset=m2!=null&&m2!==m;
+      return waits&&right&&first&&second&&reset||JSON.stringify({waits,right,first,second,reset})});
+    t('Permissions: staff cannot call admin actions',()=>msg(()=>addBonus(st1,u1.id,5,'x'))==='Not allowed for this account type.');
+    t('Permissions: customer cannot confirm claims or call admin actions',()=>msg(()=>confirmClaim(c(u1),'x'))==='Not allowed for this account type.'&&msg(()=>approvePayment(c(u1),'x','2026-12-16'))==='Not allowed for this account type.');
+    t('Audit log entry for every admin action',()=>{const k=S.audit.length;addBonus(adm,u1.id,1,'goodwill');setSuspended(adm,u1.id,true,'t');setSuspended(adm,u1.id,false,'t');addClosure(adm,'2026-12-25','Christmas');return S.audit.length===k+4});
+    t('Audit log entries are read-only',()=>{const e=S.audit[0];try{e.action='changed'}catch(x){}return e.action!=='changed'});
+  }finally{S=keep;nowFn=keepNow;testing=false}
+  return out;
+}
+
+/* ---------- render and events ---------- */
+function render(){view=location.hash.slice(1)||'home';if(!V[view])view='home';live={};
+  app.innerHTML=V[view]();$('#nav').innerHTML=navHtml();$('#brand').textContent=$('#fbrand').textContent=S.settings.stallName;
+  if(view==='home'||view==='contact')live={'L-open':openLine,'L-open2':openLine,'L-open3':openLine};
+  if(view==='staff')seenPending=new Set(S.reds.filter(r=>r.status==='PENDING').map(r=>r.id));
+  if(view!=='admin')dirtyAdmin=false;refreshLive();
+}
+const go=h=>{if(location.hash.slice(1)===h)render();else location.hash=h};
+function refreshLive(){for(const[id,fn]of Object.entries(live)){const el=document.getElementById(id);if(el){const h=fn();if(el.innerHTML!==h)el.innerHTML=h}}}
+function tick(){const n=now();for(const el of document.querySelectorAll('.cd')){const left=+el.dataset.to-n;el.textContent=dur(left);if(left<=0&&!el.dataset.done){el.dataset.done=1;setTimeout(refreshLive,50)}}for(const el of document.querySelectorAll('.up'))el.textContent=dur(n-+el.dataset.from);
+  const s=fmtTs(n);$('#clockTop').textContent='Server time (IST) '+s;for(const id of ['srvTime','demoClock']){const e=document.getElementById(id);if(e)e.textContent=s}}
+function beep(){try{const ac=beep.ac||(beep.ac=new AudioContext());const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.5)}catch(e){}}
+function onData(){if(view==='staff'){const ids=S.reds.filter(r=>r.status==='PENDING').map(r=>r.id);const fresh=ids.filter(i=>!seenPending.has(i));seenPending=new Set(ids);if(fresh.length){if(soundOn)beep();const q=document.getElementById('L-queue');if(q){q.classList.remove('flash');void q.offsetWidth;q.classList.add('flash')}}document.title=(ids.length?`(${ids.length}) `:'')+'Staff queue · Chai Pass'}
+  if(view==='admin'){dirtyAdmin=true}
+  if(view==='dashboard'&&!currentCustomer()){render();return}
+  refreshLive()}
+function poll(){const raw=ls.get(KEY);if(!raw)return;try{const x=JSON.parse(raw);if(x.rev!==lastRev){S=x;lastRev=x.rev;onData()}}catch(e){}}
+window.addEventListener('storage',e=>{if(e.key===KEY)poll()});
+window.addEventListener('hashchange',render);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();refreshLive()}});
+setInterval(tick,1000);setInterval(()=>{poll();if(sweep())save();refreshLive()},2000);
+
+const val=id=>document.getElementById(id)?.value??'';
+function timeTravel(ms){let n=0;for(const r of S.reds)if(r.status==='PENDING'){r.status='EXPIRED';r.endedAt=now();n++}S.clockOffset=ms;save();demo.innerHTML=demoHtml();render();if(n)toast(`Clock moved. ${n} open claim(s) expired, with no cooldown.`)}
+const act={
+  claim:b=>{b.disabled=true;const a=customerActor();const key=b.dataset.key||(b.dataset.key=rid('idem_'));try{createClaim(a,key);toast('Claim sent. Show your screen to the staff.')}finally{render()}},
+  cancelClaim:b=>{cancelClaim(customerActor(),b.dataset.id);toast('Claim cancelled. No cooldown started.');render()},
+  dismissRem:b=>{dismissReminder(customerActor(),+b.dataset.v);refreshLive()},
+  logout:()=>{const u=currentCustomer();if(u){delete S.sessions.customer[u.id];save()}ss.del('cust');go('home')},
+  otherPhone:()=>{const u=currentCustomer();S.sessions.customer[u.id]=rid('tk_');save();kicked=true;ss.del('cust');go('login')},
+  delReq:()=>{requestDeletion(customerActor());toast('Deletion request sent to the owner. We aim to finish within 30 days.')},
+  copy:b=>{navigator.clipboard.writeText(b.dataset.v).then(()=>toast('Copied.'),()=>toast('Copy was blocked. Select the text and copy it instead.',1))},
+  confirm:b=>{b.disabled=true;try{const r=confirmClaim(sessionOf('staff'),b.dataset.id);toast(`Confirmed: ${user(r.userId).name}. Cooldown started.`)}finally{render()}},
+  rejectOpen:b=>{rejectOpen=b.dataset.id||null;refreshLive()},
+  reject:b=>{rejectClaim(sessionOf('staff'),b.dataset.id,b.dataset.v);rejectOpen=null;toast('Claim rejected. No cooldown started.');render()},
+  sound:()=>{soundOn=!soundOn;if(soundOn)beep();render()},
+  staffLogout:()=>{const s=sessionOf('staff');if(s){delete S.sessions.staff[s.id];save()}ss.del('staff');render()},
+  adminLogout:()=>{const s=sessionOf('admin');if(s){delete S.sessions.admin[s.id];save()}ss.del('admin');render()},
+  adminRefresh:()=>{dirtyAdmin=false;render()},
+  tab:b=>{adminTab=b.dataset.v;adminSel=null;dirtyAdmin=false;render()},
+  adminSel:b=>{adminSel=b.dataset.id||null;render()},
+  approve:b=>{const s=approvePayment(sessionOf('admin'),b.dataset.id,val('ad-'+b.dataset.id));toast(`Activated. Valid through ${validThrough(s.expiresAt)}.`);render()},
+  rejectPay:b=>{rejectPayment(sessionOf('admin'),b.dataset.id,val('rr-'+b.dataset.id));toast('Payment request rejected.');render()},
+  anonymise:b=>{anonymise(sessionOf('admin'),b.dataset.id);toast('Personal data removed. Payment and audit records kept.');render()},
+  claimF:b=>{claimFilter=b.dataset.v;render()},
+  toggleStaff:b=>{toggleStaff(sessionOf('admin'),b.dataset.id);render()},
+  resetStaff:b=>{const pw=resetStaff(sessionOf('admin'),b.dataset.id);render();toast('New temporary password: '+pw)},
+  rmClosure:b=>{removeClosure(sessionOf('admin'),b.dataset.v);render()},
+  exp:b=>{if(b.dataset.v==='customers')exportText=csv([['customer_id','membership_id','name','mobile','registered','status','valid_through','referral_code','cups'],...S.users.map(u=>{const i=subInfo(u.id);return [u.id,u.membershipId,u.name,u.deleted?'':u.mobile,dateKey(u.regAt),u.suspended?'suspended':i.status,i.expiresAt?dateKey(i.expiresAt-1):'',u.referralCode,S.reds.filter(r=>r.userId===u.id&&r.status==='CONFIRMED').length]})]);
+    else exportText=csv([['redemption_id','membership_id','customer','status','claimed_at_ist','confirmed_at_ist','staff','source','note'],...S.reds.map(r=>{const u=user(r.userId);return [r.id,u?.membershipId,u?.name,r.status,fmtDT(r.createdAt),r.confirmedAt?fmtDT(r.confirmedAt):'',r.paperStaff||staffBy(r.staffId)?.name||'',r.source,r.rejectReason||r.manualReason||'']})]);render()},
+  copyExp:()=>{navigator.clipboard.writeText(exportText).then(()=>toast('CSV copied.'),()=>{const t=$('#expTxt');t.select();toast('Press Ctrl+C or Cmd+C to copy.',1)})},
+  runTests:()=>{testResults=runTests();render()},
+  copySvg:()=>{const s=$('#qrSvg svg');if(s)act.copy({dataset:{v:s.outerHTML}})},
+  demoClose:()=>toggleDemo(false),
+  tshift:b=>timeTravel(S.clockOffset+ +b.dataset.v),
+  treal:()=>timeTravel(0),
+  reseed:()=>{S=fresh();seed();save();for(const k of ['cust','staff','admin'])ss.del(k);demo.innerHTML=demoHtml();testResults=null;exportText='';toast('Sample data reloaded. Everyone was logged out.');go('home')},
+  wipe:()=>{S=fresh();save();for(const k of ['cust','staff','admin'])ss.del(k);demo.innerHTML=demoHtml();toast('All data cleared. Admin login: admin / admin123.');go('home')}
+};
+const forms={
+  otp1:()=>{const m=val('mob').replace(/\D/g,'').slice(-10);const code=requestOtp(m);devOtp={mobile:m,code,at:now()};render();setTimeout(()=>$('#otp')?.focus())},
+  otp2:()=>{const r=verifyOtp(devOtp.mobile,val('otp'));if(r.newUser){pendingReg={mobile:devOtp.mobile};devOtp=null;render()}else{devOtp=null;go('dashboard')}},
+  reg:()=>{register(pendingReg.mobile,val('regName'),val('regRef'));pendingReg=null;toast('Account created. Pay Rs 500 to activate your membership.');go('dashboard')},
+  pay:()=>{submitPayment(customerActor(),val('payAmt'),val('payRef'),val('payNote'));toast('Payment submitted. The owner will verify it shortly.');render()},
+  staffLogin:()=>{loginStaff(val('sUser'),val('sPw'));render()},
+  adminLogin:()=>{loginAdmin(val('aUser'),val('aPw'));render()},
+  look:()=>{lookQ=val('lookQ');refreshLive()},
+  refund:f=>{const id=f.dataset.id;recordRefund(sessionOf('admin'),id,val('rfA-'+id),val('rfR-'+id),document.getElementById('rfE-'+id).checked);toast('Refund recorded.');render()},
+  bonus:f=>{addBonus(sessionOf('admin'),f.dataset.id,val('bD'),val('bR'));toast('Bonus days added.');render()},
+  expiry:f=>{setExpiry(sessionOf('admin'),f.dataset.id,val('eD'),val('eR'));toast('Expiry updated.');render()},
+  susp:f=>{const u=user(f.dataset.id);setSuspended(sessionOf('admin'),u.id,!u.suspended,val('sR'));toast(u.suspended?'Account suspended.':'Account unsuspended.');render()},
+  addCust:()=>{const u=adminAddCustomer(sessionOf('admin'),val('acN'),val('acM'));toast(`Added ${u.name} (${u.membershipId}).`);render()},
+  manual:()=>{manualRedemption(sessionOf('admin'),val('mI'),val('mT'),val('mS'),val('mR'));toast('Paper-log cup saved and flagged.');render()},
+  addStaff:()=>{createStaff(sessionOf('admin'),val('nsU'),val('nsN'),val('nsP'));toast('Staff login created.');render()},
+  hours:()=>{const hours=[],hol=[];for(let i=0;i<7;i++){if(!document.getElementById('op-'+i).checked)hol.push(i);const w=[];for(const j of [0,1]){const a=val(`h-${i}-${j}-a`),b=val(`h-${i}-${j}-b`);if(a&&b)w.push([toMin(a),toMin(b)]);else if(a||b)fail(`${WDL[i]}: give both an opening and a closing time.`)}hours.push(w)}saveHours(sessionOf('admin'),hours,hol);toast('Weekly hours saved.');render()},
+  closure:()=>{addClosure(sessionOf('admin'),val('clD'),val('clR'));toast('Closure added.');render()},
+  settings:()=>{const v={};for(const k of ['stallName','upiId','upiName','phone','address','email','siteUrl','claimTtlMin','reminderHours'])v[k]=val('st-'+k);saveSettings(sessionOf('admin'),v);toast('Settings saved.');render()},
+  tset:()=>{const m=/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(val('tJump'));if(!m)fail('Pick a date and time.');timeTravel(keyStart(m[1])+toMin(m[2])*MIN-Date.now())}
+};
+const handle=fn=>{try{fn()}catch(e){if(e.user)toast(e.message,1);else{console.error(e);toast('Something went wrong: '+e.message,1)}if(view==='dashboard'||view==='staff')refreshLive()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=act[b.dataset.act];if(f){e.preventDefault();handle(()=>f(b))}});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();handle(()=>forms[f.dataset.form](f))});
+document.addEventListener('input',e=>{if(e.target.id==='aq'){adminQ=e.target.value;const l=$('#custList');if(l)l.innerHTML=custList()}});
+const demo=$('#demo'),demoBtn=$('#demoBtn');
+function toggleDemo(on){demo.hidden=!on;demoBtn.setAttribute('aria-expanded',on);if(on)demo.innerHTML=demoHtml()}
+demoBtn.addEventListener('click',()=>toggleDemo(demo.hidden));
+window.addEventListener('hashchange',()=>toggleDemo(false));
+load();if(sweep())save();render();tick();
+}
+</script>
+</body>
+</html>
